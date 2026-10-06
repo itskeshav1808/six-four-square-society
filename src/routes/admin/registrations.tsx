@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Search, Download, CheckCircle2, XCircle, QrCode } from "lucide-react";
+import { Search, Download, CheckCircle2, XCircle } from "lucide-react";
 import * as XLSX from "xlsx";
 import { GroupBookings } from "@/components/admin/group-bookings";
 import { EntryBatches } from "@/components/admin/entry-batches";
