@@ -150,6 +150,7 @@ function ControlCenter() {
             <h2 className="font-display text-lg font-semibold">Rounds</h2>
             <button onClick={addRound} className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground">+ Round</button>
           </div>
+          <p className="mb-4 text-xs text-muted-foreground">Pairings come from your official event file; this screen does not generate random Swiss boards.</p>
           <div className="space-y-2">
             {rounds.map((r) => (
               <div key={r.id} className="flex items-center justify-between p-3 rounded-lg border border-border">
