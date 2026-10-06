@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Radio, Users, CheckCircle2, PlayCircle } from "lucide-react";
+import { Radio, Users, CheckCircle2, PlayCircle, Upload } from "lucide-react";
+import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/admin/control-center")({
   component: ControlCenter,
@@ -48,16 +49,73 @@ function ControlCenter() {
     await supabase.from("rounds").update({ [field]: !r[field] } as any).eq("id", r.id as any);
     load();
   };
-  const generatePairings = async (r: any) => {
-    const { data: regs } = await supabase.from("registrations").select("player_id").eq("tournament_id", tid).eq("status", "approved");
-    const players = (regs ?? []).map((x: any) => x.player_id).sort(() => Math.random() - 0.5);
-    await supabase.from("pairings").delete().eq("round_id", r.id);
-    const rows = [];
-    for (let i = 0; i < players.length - 1; i += 2) {
-      rows.push({ round_id: r.id, board_number: rows.length + 1, white_player_id: players[i], black_player_id: players[i + 1] });
+  const importPairings = async (round: any, file: File) => {
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0] ?? ""];
+      if (!sheet) throw new Error("The file has no worksheet.");
+      const records = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "", raw: false });
+      const normalizeHeader = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const headers = Object.keys(records[0] ?? {});
+      const findHeader = (aliases: string[]) => headers.find((header) => aliases.includes(normalizeHeader(header)));
+      const boardHeader = findHeader(["board", "boardno", "boardnumber", "no"]);
+      const whiteHeader = findHeader(["white", "whiteplayer", "whitename", "playerwhite", "player1"]);
+      const blackHeader = findHeader(["black", "blackplayer", "blackname", "playerblack", "player2"]);
+      const resultHeader = findHeader(["result", "score", "points"]);
+      if (!whiteHeader || !blackHeader) throw new Error("Include columns named White and Black (or White Player and Black Player).");
+
+      const { data: registrations, error: rosterError } = await supabase
+        .from("registrations")
+        .select("player_id, player:players(full_name)")
+        .eq("tournament_id", tid)
+        .eq("status", "approved");
+      if (rosterError) throw rosterError;
+      const nameToIds = new Map<string, string[]>();
+      for (const registration of registrations ?? []) {
+        const player = registration.player as unknown as { full_name: string } | null;
+        if (!player?.full_name) continue;
+        const key = player.full_name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+        nameToIds.set(key, [...(nameToIds.get(key) ?? []), registration.player_id]);
+      }
+      const findPlayerId = (value: unknown) => {
+        const name = String(value ?? "").trim();
+        if (!name || /^(bye|\*+)$/i.test(name)) return null;
+        const key = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").toLowerCase();
+        const matches = nameToIds.get(key) ?? [];
+        if (matches.length !== 1) throw new Error(matches.length ? `The roster has more than one player named “${name}”.` : `“${name}” is not on this tournament’s approved roster.`);
+        return matches[0];
+      };
+      const imported = records.flatMap((record, index) => {
+        const white = findPlayerId(record[whiteHeader]);
+        const black = findPlayerId(record[blackHeader]);
+        if (!white && !black) return [];
+        const parsedBoard = boardHeader ? Number.parseInt(String(record[boardHeader]), 10) : index + 1;
+        return [{
+          round_id: round.id,
+          board_number: Number.isFinite(parsedBoard) && parsedBoard > 0 ? parsedBoard : index + 1,
+          white_player_id: white,
+          black_player_id: black,
+          result: resultHeader ? String(record[resultHeader]).trim() || null : null,
+        }];
+      });
+      if (imported.length === 0) throw new Error("No player pairings were found in that file.");
+      const { data: existing, error: existingError } = await supabase.from("pairings").select("id").eq("round_id", round.id);
+      if (existingError) throw existingError;
+      const existingIds = (existing ?? []).map((row) => row.id);
+      if (existingIds.length > 0 && !window.confirm(`Replace the ${existingIds.length} existing boards for Round ${round.round_number}?`)) return;
+      const { data: inserted, error: insertError } = await supabase.from("pairings").insert(imported).select("id");
+      if (insertError) throw insertError;
+      if (existingIds.length > 0) {
+        const { error: deleteError } = await supabase.from("pairings").delete().in("id", existingIds);
+        if (deleteError) {
+          toast.error(`Imported ${imported.length} boards, but the previous ${existingIds.length} could not be removed.`);
+          return;
+        }
+      }
+      toast.success(`Imported ${imported.length} boards for Round ${round.round_number}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not import pairings.");
     }
-    if (rows.length) await supabase.from("pairings").insert(rows);
-    toast.success(`Generated ${rows.length} boards (random Swiss placeholder)`);
   };
 
   const pct = stats.total ? Math.round((stats.checkedIn / stats.total) * 100) : 0;
@@ -96,12 +154,20 @@ function ControlCenter() {
             <h2 className="font-display text-lg font-semibold">Rounds</h2>
             <button onClick={addRound} className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground">+ Round</button>
           </div>
+          <p className="mb-4 text-xs text-muted-foreground">Pairings come from your official event file; this screen does not generate random Swiss boards.</p>
           <div className="space-y-2">
             {rounds.map((r) => (
               <div key={r.id} className="flex items-center justify-between p-3 rounded-lg border border-border">
                 <div className="font-medium">Round {r.round_number}</div>
                 <div className="flex gap-2">
-                  <button onClick={() => generatePairings(r)} className="text-xs px-2 py-1 rounded border border-border">Pairings</button>
+                  <label className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-border cursor-pointer">
+                    <Upload size={13} /> Import official file
+                    <input type="file" accept=".csv,.xlsx,.xls" className="sr-only" onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      if (file) void importPairings(r, file);
+                      event.currentTarget.value = "";
+                    }} />
+                  </label>
                   <button onClick={() => toggleRound(r, "is_published")} className={`text-xs px-2 py-1 rounded ${r.is_published ? "bg-success/10 text-success" : "border border-border"}`}>{r.is_published ? "Published" : "Publish"}</button>
                   <button onClick={() => toggleRound(r, "is_completed")} className={`text-xs px-2 py-1 rounded ${r.is_completed ? "bg-primary/10 text-primary" : "border border-border"}`}>{r.is_completed ? "Complete" : "Mark done"}</button>
                 </div>

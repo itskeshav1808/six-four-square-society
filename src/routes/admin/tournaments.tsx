@@ -8,7 +8,7 @@ export const Route = createFileRoute("/admin/tournaments")({
   component: TournamentsAdmin,
 });
 
-const empty = { name: "", slug: "", description: "", venue: "", city: "", start_date: "", end_date: "", registration_deadline: "", entry_fee: 0, prize_pool: 0, total_rounds: 7, time_control: "", status: "draft" as const, is_featured: false, cover_image_url: "" };
+const empty = { name: "", slug: "", description: "", venue: "", city: "", start_date: "", end_date: "", registration_deadline: "", entry_fee: 0, prize_pool: 0, total_rounds: 7, time_control: "", status: "draft" as const, is_featured: false, cover_image_url: "", pairing_provider: "", pairing_url: "" };
 
 function TournamentsAdmin() {
   const [items, setItems] = useState<any[]>([]);
@@ -25,7 +25,19 @@ function TournamentsAdmin() {
   const save = async () => {
     setBusy(true);
     try {
-      const payload = { ...form, entry_fee: Number(form.entry_fee), prize_pool: Number(form.prize_pool), total_rounds: Number(form.total_rounds) };
+      const pairingUrl = String(form.pairing_url ?? "").trim();
+      if (pairingUrl) {
+        let parsedUrl: URL;
+        try {
+          parsedUrl = new URL(pairingUrl);
+        } catch {
+          throw new Error("Enter a valid official pairing link.");
+        }
+        if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+          throw new Error("The official pairing link must start with http:// or https://.");
+        }
+      }
+      const payload = { ...form, pairing_url: pairingUrl || null, pairing_provider: String(form.pairing_provider ?? "").trim() || null, entry_fee: Number(form.entry_fee), prize_pool: Number(form.prize_pool), total_rounds: Number(form.total_rounds) };
       if (!payload.slug) payload.slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       if (editing) {
         const { error } = await supabase.from("tournaments").update(payload).eq("id", editing.id);
@@ -75,9 +87,9 @@ function TournamentsAdmin() {
 
         <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
           <h2 className="font-display text-lg font-semibold">{editing ? "Edit tournament" : "New tournament"}</h2>
-          {(["name", "slug", "venue", "city", "time_control", "cover_image_url"] as const).map((k) => (
+          {(["name", "slug", "venue", "city", "time_control", "cover_image_url", "pairing_provider", "pairing_url"] as const).map((k) => (
             <div key={k}><label className="text-xs uppercase text-muted-foreground">{k.replace(/_/g, " ")}</label>
-              <input value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
+              <input type={k === "pairing_url" ? "url" : "text"} placeholder={k === "pairing_provider" ? "Chess-Results, ChessManager…" : k === "pairing_url" ? "https://…" : undefined} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
             </div>
           ))}
           <div><label className="text-xs uppercase text-muted-foreground">Description</label>

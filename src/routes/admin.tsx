@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
-import { LayoutDashboard, Trophy, Users, ShieldCheck, Radio, HandCoins, Package, Award, Image, BarChart3, Settings, LogOut, Handshake, ClipboardList, Megaphone, Menu, X, FileText, FormInput, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Trophy, Users, ShieldCheck, Radio, HandCoins, Package, Award, Image, BarChart3, Settings, LogOut, Handshake, ClipboardList, Megaphone, Menu, X, FileText, FormInput, ExternalLink, Ticket } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useEffect, useState } from "react";
@@ -13,6 +13,7 @@ const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/tournaments", label: "Tournaments", icon: Trophy },
   { to: "/admin/registrations", label: "Registrations", icon: ClipboardList },
+  { to: "/admin/tickets", label: "Ticket Control", icon: Ticket },
   { to: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
   { to: "/admin/control-center", label: "Control Center", icon: Radio },
   { to: "/admin/volunteers", label: "Volunteers", icon: Users },

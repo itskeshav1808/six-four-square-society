@@ -36,6 +36,29 @@ export const tournamentsQuery = queryOptions({
   },
 });
 
+export const hallOfFameQuery = queryOptions({
+  queryKey: ["hall-of-fame"],
+  queryFn: async () => {
+    const { data: tournaments, error: tournamentsError } = await supabase
+      .from("tournaments")
+      .select("id,name,slug,start_date,end_date,venue,city,cover_image_url,prize_pool")
+      .eq("status", "completed")
+      .order("start_date", { ascending: false });
+    if (tournamentsError) throw tournamentsError;
+
+    return Promise.all((tournaments ?? []).map(async (tournament) => {
+      const { data: podium, error: podiumError } = await supabase
+        .from("standings")
+        .select("id,rank,points,player:players(id,full_name,slug,city,avatar_url)")
+        .eq("tournament_id", tournament.id)
+        .lte("rank", 3)
+        .order("rank", { ascending: true });
+      if (podiumError) throw podiumError;
+      return { ...tournament, podium: podium ?? [] };
+    }));
+  },
+});
+
 export const tournamentBySlugQuery = (slug: string) =>
   queryOptions({
     queryKey: ["tournament", slug],

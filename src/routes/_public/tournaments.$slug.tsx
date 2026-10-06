@@ -80,8 +80,28 @@ function TournamentPage() {
         </section>
       )}
 
+      {t.pairing_url && isSafePairingUrl(t.pairing_url) && (
+        <section className="mt-10 border-y border-border py-6">
+          <h2 className="font-display text-2xl">Official pairings</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Pairings are published by the tournament’s official pairing service.</p>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <a href={t.pairing_url} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">Open{t.pairing_provider ? ` ${t.pairing_provider}` : " official pairings"}</a>
+            <Link to="/pairings" className="text-sm text-primary hover:underline">Find my board &amp; match</Link>
+          </div>
+        </section>
+      )}
+
       {t.rules && (<section className="mt-12"><h2 className="font-display text-2xl mb-4">Rules</h2><div className="whitespace-pre-wrap text-muted-foreground">{t.rules}</div></section>)}
       {t.prize_structure && (<section className="mt-12"><h2 className="font-display text-2xl mb-4">Prizes</h2><div className="whitespace-pre-wrap text-muted-foreground">{t.prize_structure}</div></section>)}
     </div>
   );
+}
+
+function isSafePairingUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
 }

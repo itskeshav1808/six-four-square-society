@@ -18,6 +18,8 @@ import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicDashboardRouteImport } from './routes/_public/dashboard'
 import { Route as PublicGalleryRouteImport } from './routes/_public/gallery'
+import { Route as PublicHallOfFameRouteImport } from './routes/_public/hall-of-fame'
+import { Route as PublicPairingsRouteImport } from './routes/_public/pairings'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicPrizeStructureRouteImport } from './routes/_public/prize-structure'
 import { Route as PublicRegisterRouteImport } from './routes/_public/register'
@@ -38,6 +40,7 @@ import { Route as AdminMediaRouteImport } from './routes/admin/media'
 import { Route as AdminRegistrationsRouteImport } from './routes/admin/registrations'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSponsorsRouteImport } from './routes/admin/sponsors'
+import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
 import { Route as AdminTournamentsRouteImport } from './routes/admin/tournaments'
 import { Route as AdminVerificationsRouteImport } from './routes/admin/verifications'
 import { Route as AdminVolunteersRouteImport } from './routes/admin/volunteers'
@@ -93,6 +96,16 @@ const PublicDashboardRoute = PublicDashboardRouteImport.update({
 const PublicGalleryRoute = PublicGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicHallOfFameRoute = PublicHallOfFameRouteImport.update({
+  id: '/hall-of-fame',
+  path: '/hall-of-fame',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPairingsRoute = PublicPairingsRouteImport.update({
+  id: '/pairings',
+  path: '/pairings',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
@@ -195,6 +208,11 @@ const AdminSponsorsRoute = AdminSponsorsRouteImport.update({
   path: '/sponsors',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTicketsRoute = AdminTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTournamentsRoute = AdminTournamentsRouteImport.update({
   id: '/tournaments',
   path: '/tournaments',
@@ -265,6 +283,8 @@ export interface FileRoutesByFullPath {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/hall-of-fame': typeof PublicHallOfFameRoute
+  '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
   '/register': typeof PublicRegisterRouteWithChildren
@@ -284,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -304,6 +325,8 @@ export interface FileRoutesByTo {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/hall-of-fame': typeof PublicHallOfFameRoute
+  '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
   '/register': typeof PublicRegisterRouteWithChildren
@@ -323,6 +346,7 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -348,6 +372,8 @@ export interface FileRoutesById {
   '/_public/contact': typeof PublicContactRoute
   '/_public/dashboard': typeof PublicDashboardRoute
   '/_public/gallery': typeof PublicGalleryRoute
+  '/_public/hall-of-fame': typeof PublicHallOfFameRoute
+  '/_public/pairings': typeof PublicPairingsRoute
   '/_public/privacy': typeof PublicPrivacyRoute
   '/_public/prize-structure': typeof PublicPrizeStructureRoute
   '/_public/register': typeof PublicRegisterRouteWithChildren
@@ -367,6 +393,7 @@ export interface FileRoutesById {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -393,6 +420,8 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/hall-of-fame'
+    | '/pairings'
     | '/privacy'
     | '/prize-structure'
     | '/register'
@@ -412,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -432,6 +462,8 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/hall-of-fame'
+    | '/pairings'
     | '/privacy'
     | '/prize-structure'
     | '/register'
@@ -451,6 +483,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -475,6 +508,8 @@ export interface FileRouteTypes {
     | '/_public/contact'
     | '/_public/dashboard'
     | '/_public/gallery'
+    | '/_public/hall-of-fame'
+    | '/_public/pairings'
     | '/_public/privacy'
     | '/_public/prize-structure'
     | '/_public/register'
@@ -494,6 +529,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -581,6 +617,20 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof PublicGalleryRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/hall-of-fame': {
+      id: '/_public/hall-of-fame'
+      path: '/hall-of-fame'
+      fullPath: '/hall-of-fame'
+      preLoaderRoute: typeof PublicHallOfFameRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/pairings': {
+      id: '/_public/pairings'
+      path: '/pairings'
+      fullPath: '/pairings'
+      preLoaderRoute: typeof PublicPairingsRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/privacy': {
@@ -723,6 +773,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSponsorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/tickets': {
+      id: '/admin/tickets'
+      path: '/tickets'
+      fullPath: '/admin/tickets'
+      preLoaderRoute: typeof AdminTicketsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/tournaments': {
       id: '/admin/tournaments'
       path: '/tournaments'
@@ -827,6 +884,8 @@ interface PublicRouteChildren {
   PublicContactRoute: typeof PublicContactRoute
   PublicDashboardRoute: typeof PublicDashboardRoute
   PublicGalleryRoute: typeof PublicGalleryRoute
+  PublicHallOfFameRoute: typeof PublicHallOfFameRoute
+  PublicPairingsRoute: typeof PublicPairingsRoute
   PublicPrivacyRoute: typeof PublicPrivacyRoute
   PublicPrizeStructureRoute: typeof PublicPrizeStructureRoute
   PublicRegisterRoute: typeof PublicRegisterRouteWithChildren
@@ -846,6 +905,8 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicContactRoute: PublicContactRoute,
   PublicDashboardRoute: PublicDashboardRoute,
   PublicGalleryRoute: PublicGalleryRoute,
+  PublicHallOfFameRoute: PublicHallOfFameRoute,
+  PublicPairingsRoute: PublicPairingsRoute,
   PublicPrivacyRoute: PublicPrivacyRoute,
   PublicPrizeStructureRoute: PublicPrizeStructureRoute,
   PublicRegisterRoute: PublicRegisterRouteWithChildren,
@@ -876,6 +937,7 @@ interface AdminRouteChildren {
   AdminRegistrationsRoute: typeof AdminRegistrationsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSponsorsRoute: typeof AdminSponsorsRoute
+  AdminTicketsRoute: typeof AdminTicketsRoute
   AdminTournamentsRoute: typeof AdminTournamentsRoute
   AdminVerificationsRoute: typeof AdminVerificationsRoute
   AdminVolunteersRoute: typeof AdminVolunteersRoute
@@ -895,6 +957,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminRegistrationsRoute: AdminRegistrationsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSponsorsRoute: AdminSponsorsRoute,
+  AdminTicketsRoute: AdminTicketsRoute,
   AdminTournamentsRoute: AdminTournamentsRoute,
   AdminVerificationsRoute: AdminVerificationsRoute,
   AdminVolunteersRoute: AdminVolunteersRoute,

@@ -1135,6 +1135,8 @@ export type Database = {
           id: string
           is_featured: boolean | null
           name: string
+          pairing_provider: string | null
+          pairing_url: string | null
           prize_pool: number | null
           prize_structure: string | null
           registration_deadline: string | null
@@ -1158,6 +1160,8 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           name: string
+          pairing_provider?: string | null
+          pairing_url?: string | null
           prize_pool?: number | null
           prize_structure?: string | null
           registration_deadline?: string | null
@@ -1181,6 +1185,8 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           name?: string
+          pairing_provider?: string | null
+          pairing_url?: string | null
           prize_pool?: number | null
           prize_structure?: string | null
           registration_deadline?: string | null
