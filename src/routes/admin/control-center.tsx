@@ -99,15 +99,19 @@ function ControlCenter() {
         }];
       });
       if (imported.length === 0) throw new Error("No player pairings were found in that file.");
-      const { count, error: countError } = await supabase.from("pairings").select("id", { count: "exact", head: true }).eq("round_id", round.id);
-      if (countError) throw countError;
-      if ((count ?? 0) > 0 && !window.confirm(`Replace the ${count} existing boards for Round ${round.round_number}?`)) return;
-      if ((count ?? 0) > 0) {
-        const { error: deleteError } = await supabase.from("pairings").delete().eq("round_id", round.id);
-        if (deleteError) throw deleteError;
-      }
-      const { error: insertError } = await supabase.from("pairings").insert(imported);
+      const { data: existing, error: existingError } = await supabase.from("pairings").select("id").eq("round_id", round.id);
+      if (existingError) throw existingError;
+      const existingIds = (existing ?? []).map((row) => row.id);
+      if (existingIds.length > 0 && !window.confirm(`Replace the ${existingIds.length} existing boards for Round ${round.round_number}?`)) return;
+      const { data: inserted, error: insertError } = await supabase.from("pairings").insert(imported).select("id");
       if (insertError) throw insertError;
+      if (existingIds.length > 0) {
+        const { error: deleteError } = await supabase.from("pairings").delete().in("id", existingIds);
+        if (deleteError) {
+          toast.error(`Imported ${imported.length} boards, but the previous ${existingIds.length} could not be removed.`);
+          return;
+        }
+      }
       toast.success(`Imported ${imported.length} boards for Round ${round.round_number}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not import pairings.");
