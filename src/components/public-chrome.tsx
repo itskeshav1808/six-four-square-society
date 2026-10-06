@@ -12,6 +12,7 @@ const links = [
   { to: "/register", label: "Register" },
   { to: "/results", label: "Results" },
   { to: "/pairings", label: "Find My Board" },
+  { to: "/hall-of-fame", label: "Hall of Fame" },
   { to: "/gallery", label: "Gallery" },
   { to: "/sponsors", label: "Sponsors" },
   { to: "/contact", label: "Contact" },
@@ -93,6 +94,7 @@ export function PublicFooter() {
           <Link to="/about" className="text-muted-foreground hover:text-foreground">About</Link>
           <Link to="/tournaments" className="text-muted-foreground hover:text-foreground">Tournaments</Link>
           <Link to="/pairings" className="text-muted-foreground hover:text-foreground">Find My Board</Link>
+          <Link to="/hall-of-fame" className="text-muted-foreground hover:text-foreground">Hall of Fame</Link>
           <Link to="/rules" className="text-muted-foreground hover:text-foreground">Rules</Link>
           <Link to="/prize-structure" className="text-muted-foreground hover:text-foreground">Prizes</Link>
           <Link to="/gallery" className="text-muted-foreground hover:text-foreground">Gallery</Link>

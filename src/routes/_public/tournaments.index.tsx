@@ -12,6 +12,7 @@ export const Route = createFileRoute("/_public/tournaments/")({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16">
         <h1 className="font-display text-5xl font-semibold">Tournaments</h1>
         <p className="mt-2 text-muted-foreground">Upcoming, ongoing, and past events.</p>
+        <Link to="/hall-of-fame" className="mt-4 inline-flex text-sm text-primary hover:underline">Explore past editions &amp; champions</Link>
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {data.length === 0 && <div className="text-muted-foreground">No tournaments yet.</div>}
           {data.map((t) => (

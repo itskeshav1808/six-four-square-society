@@ -7,6 +7,6 @@
 - [x] Editable registration form and Entries Sheet
 - [x] Show clear volunteer-account errors instead of `{}`
 - [x] Official pairing links, pairing-file import, and player board-and-match search
-- [ ] Hall of Fame and past tournament archive
+- [x] Hall of Fame and past tournament archive
 - [ ] Admin ticket control, WhatsApp dispatch, and password reset
 - [ ] Interactive architectural venue guide

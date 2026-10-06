@@ -11,3 +11,4 @@
 
 ## Architecture rules
 - Store optional official pairing source metadata on tournaments and import official round files into the existing pairing records; public lookup uses only published rounds so external providers remain authoritative without unsupported scraping.
+- Build public event-history pages from completed tournament records and published standings; never invent champion data when final results have not been entered.
