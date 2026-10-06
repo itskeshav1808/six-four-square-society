@@ -6,7 +6,7 @@
 - [x] Volunteer scanner repair and manual check-in
 - [x] Editable registration form and Entries Sheet
 - [x] Show clear volunteer-account errors instead of `{}`
-- [ ] Official pairing links/sync and player board-and-match search
+- [x] Official pairing links, pairing-file import, and player board-and-match search
 - [ ] Hall of Fame and past tournament archive
 - [ ] Admin ticket control, WhatsApp dispatch, and password reset
 - [ ] Interactive architectural venue guide

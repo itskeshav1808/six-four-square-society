@@ -90,7 +90,7 @@ function PairingsPage() {
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search player name" className="w-full rounded-lg border border-input bg-background py-3 pl-10 pr-3" />
       </label>
 
-      {selectedTournament?.pairing_url && (
+      {selectedTournament?.pairing_url && isSafePairingUrl(selectedTournament.pairing_url) && (
         <a href={selectedTournament.pairing_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm text-primary hover:underline">
           View official pairings{selectedTournament.pairing_provider ? ` on ${selectedTournament.pairing_provider}` : ""}<ExternalLink size={14} />
         </a>
@@ -114,4 +114,13 @@ function PairingsPage() {
       )}
     </div>
   );
+}
+
+function isSafePairingUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
 }

@@ -25,7 +25,19 @@ function TournamentsAdmin() {
   const save = async () => {
     setBusy(true);
     try {
-      const payload = { ...form, entry_fee: Number(form.entry_fee), prize_pool: Number(form.prize_pool), total_rounds: Number(form.total_rounds) };
+      const pairingUrl = String(form.pairing_url ?? "").trim();
+      if (pairingUrl) {
+        let parsedUrl: URL;
+        try {
+          parsedUrl = new URL(pairingUrl);
+        } catch {
+          throw new Error("Enter a valid official pairing link.");
+        }
+        if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+          throw new Error("The official pairing link must start with http:// or https://.");
+        }
+      }
+      const payload = { ...form, pairing_url: pairingUrl || null, pairing_provider: String(form.pairing_provider ?? "").trim() || null, entry_fee: Number(form.entry_fee), prize_pool: Number(form.prize_pool), total_rounds: Number(form.total_rounds) };
       if (!payload.slug) payload.slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       if (editing) {
         const { error } = await supabase.from("tournaments").update(payload).eq("id", editing.id);
