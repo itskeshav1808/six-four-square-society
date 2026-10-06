@@ -48,7 +48,7 @@ function HallOfFamePage() {
             <div className="text-xs uppercase tracking-[0.18em] text-gold">Most recent champion</div>
             <h2 className="mt-3 font-display text-3xl font-semibold">{featuredWinner.player?.full_name ?? "Champion"}</h2>
             <p className="mt-2 text-muted-foreground">{events.find((event) => event.podium.length > 0)?.name}</p>
-            <Link to="/players/$slug" params={{ slug: featuredWinner.player?.slug ?? "" }} className="mt-4 inline-flex text-sm text-primary hover:underline">View player profile</Link>
+            {featuredWinner.player?.slug && <Link to="/players/$slug" params={{ slug: featuredWinner.player.slug }} className="mt-4 inline-flex text-sm text-primary hover:underline">View player profile</Link>}
           </div>
         </section>
       )}

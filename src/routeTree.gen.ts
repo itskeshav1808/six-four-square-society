@@ -18,6 +18,7 @@ import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicDashboardRouteImport } from './routes/_public/dashboard'
 import { Route as PublicGalleryRouteImport } from './routes/_public/gallery'
+import { Route as PublicHallOfFameRouteImport } from './routes/_public/hall-of-fame'
 import { Route as PublicPairingsRouteImport } from './routes/_public/pairings'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicPrizeStructureRouteImport } from './routes/_public/prize-structure'
@@ -94,6 +95,11 @@ const PublicDashboardRoute = PublicDashboardRouteImport.update({
 const PublicGalleryRoute = PublicGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicHallOfFameRoute = PublicHallOfFameRouteImport.update({
+  id: '/hall-of-fame',
+  path: '/hall-of-fame',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicPairingsRoute = PublicPairingsRouteImport.update({
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/hall-of-fame': typeof PublicHallOfFameRoute
   '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/hall-of-fame': typeof PublicHallOfFameRoute
   '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
@@ -356,6 +364,7 @@ export interface FileRoutesById {
   '/_public/contact': typeof PublicContactRoute
   '/_public/dashboard': typeof PublicDashboardRoute
   '/_public/gallery': typeof PublicGalleryRoute
+  '/_public/hall-of-fame': typeof PublicHallOfFameRoute
   '/_public/pairings': typeof PublicPairingsRoute
   '/_public/privacy': typeof PublicPrivacyRoute
   '/_public/prize-structure': typeof PublicPrizeStructureRoute
@@ -402,6 +411,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/hall-of-fame'
     | '/pairings'
     | '/privacy'
     | '/prize-structure'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/hall-of-fame'
     | '/pairings'
     | '/privacy'
     | '/prize-structure'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/_public/contact'
     | '/_public/dashboard'
     | '/_public/gallery'
+    | '/_public/hall-of-fame'
     | '/_public/pairings'
     | '/_public/privacy'
     | '/_public/prize-structure'
@@ -593,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof PublicGalleryRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/hall-of-fame': {
+      id: '/_public/hall-of-fame'
+      path: '/hall-of-fame'
+      fullPath: '/hall-of-fame'
+      preLoaderRoute: typeof PublicHallOfFameRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/pairings': {
@@ -846,6 +865,7 @@ interface PublicRouteChildren {
   PublicContactRoute: typeof PublicContactRoute
   PublicDashboardRoute: typeof PublicDashboardRoute
   PublicGalleryRoute: typeof PublicGalleryRoute
+  PublicHallOfFameRoute: typeof PublicHallOfFameRoute
   PublicPairingsRoute: typeof PublicPairingsRoute
   PublicPrivacyRoute: typeof PublicPrivacyRoute
   PublicPrizeStructureRoute: typeof PublicPrizeStructureRoute
@@ -866,6 +886,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicContactRoute: PublicContactRoute,
   PublicDashboardRoute: PublicDashboardRoute,
   PublicGalleryRoute: PublicGalleryRoute,
+  PublicHallOfFameRoute: PublicHallOfFameRoute,
   PublicPairingsRoute: PublicPairingsRoute,
   PublicPrivacyRoute: PublicPrivacyRoute,
   PublicPrizeStructureRoute: PublicPrizeStructureRoute,
