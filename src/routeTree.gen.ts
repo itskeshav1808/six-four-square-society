@@ -40,6 +40,7 @@ import { Route as AdminMediaRouteImport } from './routes/admin/media'
 import { Route as AdminRegistrationsRouteImport } from './routes/admin/registrations'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminSponsorsRouteImport } from './routes/admin/sponsors'
+import { Route as AdminTicketsRouteImport } from './routes/admin/tickets'
 import { Route as AdminTournamentsRouteImport } from './routes/admin/tournaments'
 import { Route as AdminVerificationsRouteImport } from './routes/admin/verifications'
 import { Route as AdminVolunteersRouteImport } from './routes/admin/volunteers'
@@ -207,6 +208,11 @@ const AdminSponsorsRoute = AdminSponsorsRouteImport.update({
   path: '/sponsors',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTicketsRoute = AdminTicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTournamentsRoute = AdminTournamentsRouteImport.update({
   id: '/tournaments',
   path: '/tournaments',
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -339,6 +346,7 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   '/admin/registrations': typeof AdminRegistrationsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sponsors': typeof AdminSponsorsRoute
+  '/admin/tickets': typeof AdminTicketsRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/volunteers': typeof AdminVolunteersRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -473,6 +483,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -518,6 +529,7 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/settings'
     | '/admin/sponsors'
+    | '/admin/tickets'
     | '/admin/tournaments'
     | '/admin/verifications'
     | '/admin/volunteers'
@@ -761,6 +773,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSponsorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/tickets': {
+      id: '/admin/tickets'
+      path: '/tickets'
+      fullPath: '/admin/tickets'
+      preLoaderRoute: typeof AdminTicketsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/tournaments': {
       id: '/admin/tournaments'
       path: '/tournaments'
@@ -918,6 +937,7 @@ interface AdminRouteChildren {
   AdminRegistrationsRoute: typeof AdminRegistrationsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSponsorsRoute: typeof AdminSponsorsRoute
+  AdminTicketsRoute: typeof AdminTicketsRoute
   AdminTournamentsRoute: typeof AdminTournamentsRoute
   AdminVerificationsRoute: typeof AdminVerificationsRoute
   AdminVolunteersRoute: typeof AdminVolunteersRoute
@@ -937,6 +957,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminRegistrationsRoute: AdminRegistrationsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSponsorsRoute: AdminSponsorsRoute,
+  AdminTicketsRoute: AdminTicketsRoute,
   AdminTournamentsRoute: AdminTournamentsRoute,
   AdminVerificationsRoute: AdminVerificationsRoute,
   AdminVolunteersRoute: AdminVolunteersRoute,
