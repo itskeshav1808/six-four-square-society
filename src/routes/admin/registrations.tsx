@@ -8,6 +8,7 @@ import { GroupBookings } from "@/components/admin/group-bookings";
 import { EntryBatches } from "@/components/admin/entry-batches";
 import { DirectEntry } from "@/components/admin/direct-entry";
 import { EntriesSheet } from "@/components/admin/entries-sheet";
+import { RegistrationTicketActions } from "@/components/admin/registration-ticket-actions";
 
 export const Route = createFileRoute("/admin/registrations")({
   component: RegistrationsAdmin,
@@ -124,11 +125,16 @@ function RegistrationsAdmin() {
                   </select>
                 </td>
                 <td className="px-3 py-2"><span className={`text-xs ${r.checkin_status === "checked_in" ? "text-success" : "text-muted-foreground"}`}>{r.checkin_status}</span></td>
-                <td className="px-3 py-2">
-                  <div className="flex gap-1">
+                 <td className="px-3 py-2">
+                   <div className="flex items-center gap-1">
                     <button onClick={() => approve(r)} disabled={r.status === "approved"} title="Approve" className="p-1 rounded hover:bg-success/10 text-success disabled:opacity-30 disabled:cursor-not-allowed"><CheckCircle2 size={16} /></button>
                     <button onClick={() => reject(r)} disabled={r.status === "rejected"} title="Reject" className="p-1 rounded hover:bg-destructive/10 text-destructive disabled:opacity-30 disabled:cursor-not-allowed"><XCircle size={16} /></button>
-                     <a href={`/register/success/${r.id}`} target="_blank" rel="noreferrer" title="View entry ticket" className="p-1 rounded hover:bg-muted"><QrCode size={16} /></a>
+                     <RegistrationTicketActions
+                       registrationId={r.id}
+                       playerName={r.player?.full_name ?? "Participant"}
+                       phone={r.player?.contact?.phone}
+                       ticketReady={r.status === "approved" && r.payment_status === "verified"}
+                     />
                   </div>
                 </td>
               </tr>

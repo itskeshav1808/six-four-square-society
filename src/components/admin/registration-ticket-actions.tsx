@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, KeyRound, MessageCircle, QrCode, Ticket, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,10 +28,17 @@ export function RegistrationTicketActions({
     : null;
 
   const generatePassword = () => {
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-    const random = new Uint32Array(14);
+    const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%"];
+    const alphabet = groups.join("");
+    const random = new Uint32Array(16);
     crypto.getRandomValues(random);
-    setPassword(Array.from(random, (value) => alphabet[value % alphabet.length]).join(""));
+    const chars = groups.map((group, index) => group[random[index] % group.length]);
+    chars.push(...Array.from(random.slice(4), (value) => alphabet[value % alphabet.length]));
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = random[i % random.length] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    setPassword(chars.join(""));
     setResetComplete(false);
   };
 
@@ -46,7 +53,7 @@ export function RegistrationTicketActions({
     window.setTimeout(() => setCopied(false), 1800);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
 
