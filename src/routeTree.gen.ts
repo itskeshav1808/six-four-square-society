@@ -18,6 +18,7 @@ import { Route as PublicAboutRouteImport } from './routes/_public/about'
 import { Route as PublicContactRouteImport } from './routes/_public/contact'
 import { Route as PublicDashboardRouteImport } from './routes/_public/dashboard'
 import { Route as PublicGalleryRouteImport } from './routes/_public/gallery'
+import { Route as PublicPairingsRouteImport } from './routes/_public/pairings'
 import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
 import { Route as PublicPrizeStructureRouteImport } from './routes/_public/prize-structure'
 import { Route as PublicRegisterRouteImport } from './routes/_public/register'
@@ -93,6 +94,11 @@ const PublicDashboardRoute = PublicDashboardRouteImport.update({
 const PublicGalleryRoute = PublicGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPairingsRoute = PublicPairingsRouteImport.update({
+  id: '/pairings',
+  path: '/pairings',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
@@ -265,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
   '/register': typeof PublicRegisterRouteWithChildren
@@ -304,6 +311,7 @@ export interface FileRoutesByTo {
   '/contact': typeof PublicContactRoute
   '/dashboard': typeof PublicDashboardRoute
   '/gallery': typeof PublicGalleryRoute
+  '/pairings': typeof PublicPairingsRoute
   '/privacy': typeof PublicPrivacyRoute
   '/prize-structure': typeof PublicPrizeStructureRoute
   '/register': typeof PublicRegisterRouteWithChildren
@@ -348,6 +356,7 @@ export interface FileRoutesById {
   '/_public/contact': typeof PublicContactRoute
   '/_public/dashboard': typeof PublicDashboardRoute
   '/_public/gallery': typeof PublicGalleryRoute
+  '/_public/pairings': typeof PublicPairingsRoute
   '/_public/privacy': typeof PublicPrivacyRoute
   '/_public/prize-structure': typeof PublicPrizeStructureRoute
   '/_public/register': typeof PublicRegisterRouteWithChildren
@@ -393,6 +402,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/pairings'
     | '/privacy'
     | '/prize-structure'
     | '/register'
@@ -432,6 +442,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/gallery'
+    | '/pairings'
     | '/privacy'
     | '/prize-structure'
     | '/register'
@@ -475,6 +486,7 @@ export interface FileRouteTypes {
     | '/_public/contact'
     | '/_public/dashboard'
     | '/_public/gallery'
+    | '/_public/pairings'
     | '/_public/privacy'
     | '/_public/prize-structure'
     | '/_public/register'
@@ -581,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof PublicGalleryRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/pairings': {
+      id: '/_public/pairings'
+      path: '/pairings'
+      fullPath: '/pairings'
+      preLoaderRoute: typeof PublicPairingsRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/privacy': {
@@ -827,6 +846,7 @@ interface PublicRouteChildren {
   PublicContactRoute: typeof PublicContactRoute
   PublicDashboardRoute: typeof PublicDashboardRoute
   PublicGalleryRoute: typeof PublicGalleryRoute
+  PublicPairingsRoute: typeof PublicPairingsRoute
   PublicPrivacyRoute: typeof PublicPrivacyRoute
   PublicPrizeStructureRoute: typeof PublicPrizeStructureRoute
   PublicRegisterRoute: typeof PublicRegisterRouteWithChildren
@@ -846,6 +866,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicContactRoute: PublicContactRoute,
   PublicDashboardRoute: PublicDashboardRoute,
   PublicGalleryRoute: PublicGalleryRoute,
+  PublicPairingsRoute: PublicPairingsRoute,
   PublicPrivacyRoute: PublicPrivacyRoute,
   PublicPrizeStructureRoute: PublicPrizeStructureRoute,
   PublicRegisterRoute: PublicRegisterRouteWithChildren,
