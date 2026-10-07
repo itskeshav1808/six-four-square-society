@@ -8,5 +8,5 @@
 - [x] Show clear volunteer-account errors instead of `{}`
 - [x] Official pairing links, pairing-file import, and player board-and-match search
 - [x] Hall of Fame and past tournament archive
-- [ ] Admin ticket control, WhatsApp dispatch, and password reset
-- [ ] Interactive architectural venue guide
+- [x] Admin ticket control, WhatsApp dispatch, and password reset
+- [ ] Interactive venue guide — conceptual map built; awaiting the actual venue plan and photos for accurate directions

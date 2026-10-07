@@ -27,6 +27,7 @@ import { Route as PublicResultsRouteImport } from './routes/_public/results'
 import { Route as PublicRulesRouteImport } from './routes/_public/rules'
 import { Route as PublicSponsorsRouteImport } from './routes/_public/sponsors'
 import { Route as PublicTermsRouteImport } from './routes/_public/terms'
+import { Route as PublicVenueGuideRouteImport } from './routes/_public/venue-guide'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin/announcements'
@@ -141,6 +142,11 @@ const PublicSponsorsRoute = PublicSponsorsRouteImport.update({
 const PublicTermsRoute = PublicTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicVenueGuideRoute = PublicVenueGuideRouteImport.update({
+  id: '/venue-guide',
+  path: '/venue-guide',
   getParentRoute: () => PublicRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -292,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/rules': typeof PublicRulesRoute
   '/sponsors': typeof PublicSponsorsRoute
   '/terms': typeof PublicTermsRoute
+  '/venue-guide': typeof PublicVenueGuideRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/certificates': typeof AdminCertificatesRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/rules': typeof PublicRulesRoute
   '/sponsors': typeof PublicSponsorsRoute
   '/terms': typeof PublicTermsRoute
+  '/venue-guide': typeof PublicVenueGuideRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/certificates': typeof AdminCertificatesRoute
@@ -381,6 +389,7 @@ export interface FileRoutesById {
   '/_public/rules': typeof PublicRulesRoute
   '/_public/sponsors': typeof PublicSponsorsRoute
   '/_public/terms': typeof PublicTermsRoute
+  '/_public/venue-guide': typeof PublicVenueGuideRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
   '/admin/certificates': typeof AdminCertificatesRoute
@@ -429,6 +438,7 @@ export interface FileRouteTypes {
     | '/rules'
     | '/sponsors'
     | '/terms'
+    | '/venue-guide'
     | '/admin/analytics'
     | '/admin/announcements'
     | '/admin/certificates'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/rules'
     | '/sponsors'
     | '/terms'
+    | '/venue-guide'
     | '/admin/analytics'
     | '/admin/announcements'
     | '/admin/certificates'
@@ -517,6 +528,7 @@ export interface FileRouteTypes {
     | '/_public/rules'
     | '/_public/sponsors'
     | '/_public/terms'
+    | '/_public/venue-guide'
     | '/admin/analytics'
     | '/admin/announcements'
     | '/admin/certificates'
@@ -680,6 +692,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof PublicTermsRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/venue-guide': {
+      id: '/_public/venue-guide'
+      path: '/venue-guide'
+      fullPath: '/venue-guide'
+      preLoaderRoute: typeof PublicVenueGuideRouteImport
       parentRoute: typeof PublicRoute
     }
     '/admin/': {
@@ -893,6 +912,7 @@ interface PublicRouteChildren {
   PublicRulesRoute: typeof PublicRulesRoute
   PublicSponsorsRoute: typeof PublicSponsorsRoute
   PublicTermsRoute: typeof PublicTermsRoute
+  PublicVenueGuideRoute: typeof PublicVenueGuideRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicGTokenRoute: typeof PublicGTokenRoute
   PublicPlayersSlugRoute: typeof PublicPlayersSlugRoute
@@ -914,6 +934,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicRulesRoute: PublicRulesRoute,
   PublicSponsorsRoute: PublicSponsorsRoute,
   PublicTermsRoute: PublicTermsRoute,
+  PublicVenueGuideRoute: PublicVenueGuideRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicGTokenRoute: PublicGTokenRoute,
   PublicPlayersSlugRoute: PublicPlayersSlugRoute,
