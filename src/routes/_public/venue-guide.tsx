@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Accessibility, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Coffee, DoorOpen, FirstAid, MapPin, ShieldCheck, Users, VolumeX, Wifi } from "lucide-react";
+import { Accessibility, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Coffee, DoorOpen, HeartPulse, MapPin, ShieldCheck, Users, VolumeX, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_public/venue-guide")({
@@ -25,7 +25,7 @@ const zones = [
   { id: "arbiter", title: "Arbiters' desk", short: "ARBITERS", x: 705, y: 300, w: 195, h: 80, icon: ShieldCheck, description: "For rulings, pairing questions, and tournament assistance, speak with the arbiter team.", direction: "The desk is shown inside the playing hall, toward its lower-right side. Ask staff before entering." },
   { id: "cafe", title: "Refreshments & cafeteria", short: "CAFETERIA", x: 520, y: 465, w: 190, h: 90, icon: Coffee, description: "A refreshment zone outside the silent playing area. Please keep food and drinks out of the playing hall unless staff permit otherwise.", direction: "From check-in, follow the lower passage east; the cafeteria is the first marked facility." },
   { id: "restrooms", title: "Restrooms", short: "RESTROOMS", x: 730, y: 465, w: 105, h: 90, icon: Accessibility, description: "Restrooms are marked along the lower facilities corridor. Ask an event volunteer if you need assistance locating them.", direction: "Continue east along the lower corridor past the cafeteria." },
-  { id: "medical", title: "Medical assistance", short: "MEDICAL", x: 855, y: 465, w: 75, h: 90, icon: FirstAid, description: "For an urgent concern, alert an event volunteer or the arbiter team immediately.", direction: "The medical point is marked at the far end of the lower corridor; ask staff for help." },
+  { id: "medical", title: "Medical assistance", short: "MEDICAL", x: 855, y: 465, w: 75, h: 90, icon: HeartPulse, description: "For an urgent concern, alert an event volunteer or the arbiter team immediately.", direction: "The medical point is marked at the far end of the lower corridor; ask staff for help." },
 ] as const;
 
 function VenueGuidePage() {
