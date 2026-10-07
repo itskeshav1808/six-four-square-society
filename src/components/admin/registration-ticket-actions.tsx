@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, KeyRound, MessageCircle, QrCode, Ticket, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export function RegistrationTicketActions({
   const [origin, setOrigin] = useState("");
   const [resetComplete, setResetComplete] = useState(false);
   const [copied, setCopied] = useState(false);
+  const resetPasswordFn = useServerFn(resetParticipantPassword);
   const ticketUrl = `${origin}/register/success/${registrationId}`;
   const phoneDigits = (phone ?? "").replace(/\D/g, "").slice(-10);
   const shareUrl = origin && phoneDigits && ticketReady
@@ -48,9 +50,13 @@ export function RegistrationTicketActions({
   };
 
   const copyPassword = async () => {
-    await navigator.clipboard.writeText(password);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    try {
+      await navigator.clipboard.writeText(password);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Could not copy the password. Select and copy it manually.");
+    }
   };
 
   useEffect(() => {
@@ -61,11 +67,10 @@ export function RegistrationTicketActions({
     if (password.length < 10) return toast.error("Use at least 10 characters for the temporary password.");
     setSaving(true);
     try {
-      const result = await resetParticipantPassword({ data: { registrationId, password } });
+      const result = await resetPasswordFn({ data: { registrationId, password } });
       if (!result.ok) return toast.error(result.error);
       toast.success(`Password reset for ${playerName}. Share the temporary password securely.`);
-      setPassword("");
-      setOpen(false);
+      setResetComplete(true);
     } catch {
       toast.error("Could not reset this password. Please try again.");
     } finally {
