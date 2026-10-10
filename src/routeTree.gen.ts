@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArbiterRouteImport } from './routes/arbiter'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as VolunteerRouteImport } from './routes/volunteer'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -62,6 +63,11 @@ const PublicRoute = PublicRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArbiterRoute = ArbiterRouteImport.update({
+  id: '/arbiter',
+  path: '/arbiter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -283,6 +289,7 @@ const PublicRegisterSuccessIdRoute = PublicRegisterSuccessIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arbiter': typeof ArbiterRoute
   '/auth': typeof AuthRoute
   '/volunteer': typeof VolunteerRouteWithChildren
   '/about': typeof PublicAboutRoute
@@ -327,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/register/success/$id': typeof PublicRegisterSuccessIdRoute
 }
 export interface FileRoutesByTo {
+  '/arbiter': typeof ArbiterRoute
   '/auth': typeof AuthRoute
   '/about': typeof PublicAboutRoute
   '/contact': typeof PublicContactRoute
@@ -374,6 +382,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/arbiter': typeof ArbiterRoute
   '/auth': typeof AuthRoute
   '/volunteer': typeof VolunteerRouteWithChildren
   '/_public/about': typeof PublicAboutRoute
@@ -423,6 +432,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/arbiter'
     | '/auth'
     | '/volunteer'
     | '/about'
@@ -467,6 +477,7 @@ export interface FileRouteTypes {
     | '/register/success/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/arbiter'
     | '/auth'
     | '/about'
     | '/contact'
@@ -513,6 +524,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_public'
     | '/admin'
+    | '/arbiter'
     | '/auth'
     | '/volunteer'
     | '/_public/about'
@@ -561,6 +573,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  ArbiterRoute: typeof ArbiterRoute
   AuthRoute: typeof AuthRoute
   VolunteerRoute: typeof VolunteerRouteWithChildren
   VCheckinTokenRoute: typeof VCheckinTokenRoute
@@ -580,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arbiter': {
+      id: '/arbiter'
+      path: '/arbiter'
+      fullPath: '/arbiter'
+      preLoaderRoute: typeof ArbiterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1006,6 +1026,7 @@ const VolunteerRouteWithChildren = VolunteerRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  ArbiterRoute: ArbiterRoute,
   AuthRoute: AuthRoute,
   VolunteerRoute: VolunteerRouteWithChildren,
   VCheckinTokenRoute: VCheckinTokenRoute,

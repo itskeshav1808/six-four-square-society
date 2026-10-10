@@ -56,6 +56,7 @@ function AuthPage() {
     }
     if (role === "admin") nav({ to: "/admin", replace: true });
     else if (role === "volunteer") nav({ to: "/volunteer", replace: true });
+    else if (role === "arbiter") nav({ to: "/arbiter", replace: true });
     else nav({ to: "/dashboard", replace: true });
   }, [user, role, nav, search.next]);
 

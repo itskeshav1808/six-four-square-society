@@ -14,7 +14,7 @@
 ## Current approved improvements (in order)
 - [x] Repair the volunteer camera scanner (keep scanner target mounted, stale-instance cleanup, double-tap guard)
 - [x] Improve FIDE lookup (retry with longer timeout), lock rating until FIDE ID verified, manual fallback after failed lookup, verified/self-reported badges for admins
-- [ ] Add every standard registration field to form visibility controls and show a complete Entries Sheet row
-- [ ] Add a restricted Chief Arbiter roster portal and safe tournament-source sync where providers support it
+- [x] Add every standard registration field to form visibility controls and show a complete Entries Sheet row
+- [x] Add a restricted Chief Arbiter roster portal with selected approved-player fields and Excel export; automatic source sync remains subject to provider-supported API access
 - [x] Fix registration visibility (removed batch filter hiding online entries), tournament-specific phone duplicate check, category switching sync, forgotten-password guidance
-- [ ] Smart pairing-name matching (Lastname, Firstname / titles / FIDE ID tiebreaker)
+- [x] Smart pairing-name matching (Lastname, Firstname / titles / side-specific FIDE ID tiebreaker)

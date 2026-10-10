@@ -1082,6 +1082,47 @@ export type Database = {
           },
         ]
       }
+      tournament_arbiters: {
+        Row: {
+          created_at: string
+          created_by: string
+          display_name: string
+          id: string
+          login_email: string
+          tournament_id: string
+          user_id: string
+          visible_fields: string[]
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          display_name: string
+          id?: string
+          login_email: string
+          tournament_id: string
+          user_id: string
+          visible_fields?: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          display_name?: string
+          id?: string
+          login_email?: string
+          tournament_id?: string
+          user_id?: string
+          visible_fields?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_arbiters_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_categories: {
         Row: {
           age_max: number | null
@@ -1381,7 +1422,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "volunteer"
+      app_role: "admin" | "volunteer" | "arbiter"
       checkin_status: "not_checked_in" | "checked_in"
       payment_method: "dummy_gateway" | "manual_proof" | "cash" | "free"
       payment_status: "pending" | "verified" | "failed" | "refunded"
@@ -1520,7 +1561,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "volunteer"],
+      app_role: ["admin", "volunteer", "arbiter"],
       checkin_status: ["not_checked_in", "checked_in"],
       payment_method: ["dummy_gateway", "manual_proof", "cash", "free"],
       payment_status: ["pending", "verified", "failed", "refunded"],

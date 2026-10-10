@@ -204,7 +204,7 @@ function RegisterForm() {
       });
       if (dupErr) throw dupErr;
       if (dup === true) {
-        toast.error("This mobile number is already registered for a tournament. Please use a different number or contact us.");
+        toast.error("This mobile number is already registered for this tournament. Please check your existing entry or contact the organizer.");
         return null;
       }
       const avatarUrl = await uploadPhoto();

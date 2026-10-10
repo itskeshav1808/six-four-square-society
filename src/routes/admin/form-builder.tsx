@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2, ArrowUp, ArrowDown, Save, Eye } from "lucide-react";
+import { CORE_FIELDS, coreVisibility } from "@/lib/core-fields";
 
 export const Route = createFileRoute("/admin/form-builder")({
   component: FormBuilder,
@@ -25,9 +26,9 @@ export type CustomField = {
 };
 
 const VISIBILITY: { value: FieldVisibility; label: string; hint: string }[] = [
-  { value: "table", label: "Table column", hint: "Shown as a column in the Entries Sheet and included in exports" },
-  { value: "detail", label: "Detail only", hint: "Hidden from the table; visible when a row is opened, included in exports" },
-  { value: "private", label: "Private", hint: "Detail-only and never included in Excel/CSV exports" },
+  { value: "table", label: "Table column", hint: "Shown in the full Entries Sheet row and included in exports" },
+  { value: "detail", label: "Full-row detail", hint: "Shown in each complete row and included in exports" },
+  { value: "private", label: "Private", hint: "Shown only in the admin sheet; never included in exports" },
 ];
 
 const TYPES: { value: FieldType; label: string }[] = [
@@ -47,6 +48,7 @@ function uid() {
 
 function FormBuilder() {
   const [fields, setFields] = useState<CustomField[]>([]);
+  const [coreVisibilities, setCoreVisibilities] = useState<Record<string, FieldVisibility>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -58,6 +60,7 @@ function FormBuilder() {
     try {
       const parsed = JSON.parse(data?.body ?? "{}");
       setFields(Array.isArray(parsed.fields) ? parsed.fields : []);
+      setCoreVisibilities(parsed.coreVisibility && typeof parsed.coreVisibility === "object" ? parsed.coreVisibility : {});
     } catch { setFields([]); }
     setLoading(false);
   };
@@ -65,7 +68,7 @@ function FormBuilder() {
   const save = async () => {
     setSaving(true);
     // Ensure the row exists
-    const body = JSON.stringify({ fields });
+    const body = JSON.stringify({ fields, coreVisibility: coreVisibilities });
     const { error } = await supabase.from("site_content").upsert({ key: "registration_form_config", title: "Registration Form Config", body } as any, { onConflict: "key" });
     setSaving(false);
     if (error) return toast.error(error.message);
@@ -75,6 +78,7 @@ function FormBuilder() {
   const add = () => setFields((f) => [...f, { id: uid(), label: "New question", type: "text", required: false }]);
   const remove = (id: string) => setFields((f) => f.filter((x) => x.id !== id));
   const patch = (id: string, p: Partial<CustomField>) => setFields((f) => f.map((x) => x.id === id ? { ...x, ...p } : x));
+  const setCoreVisibility = (id: string, visibility: FieldVisibility) => setCoreVisibilities((current) => ({ ...current, [id]: visibility }));
   const move = (id: string, dir: -1 | 1) => setFields((f) => {
     const i = f.findIndex((x) => x.id === id);
     if (i < 0) return f;
@@ -91,8 +95,7 @@ function FormBuilder() {
         <div>
           <h1 className="font-display text-3xl font-semibold">Registration Form Builder</h1>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Add extra questions that appear on your public registration page — after the standard details.
-            Answers are saved with each registration and visible in the Registration Manager.
+            Set how standard player details and your additional questions appear in the Entries Sheet and exports.
           </p>
         </div>
         <div className="flex gap-2">
@@ -107,6 +110,31 @@ function FormBuilder() {
         <div className="text-sm text-muted-foreground">Loading…</div>
       ) : (
         <>
+          <section className="mb-6 border-y border-border py-5">
+            <div className="mb-4">
+              <h2 className="font-display text-xl font-semibold">Standard registration details</h2>
+              <p className="text-sm text-muted-foreground mt-1">Choose how each player detail appears in the complete Entries Sheet.</p>
+            </div>
+            <div className="divide-y divide-border">
+              {CORE_FIELDS.map((field) => {
+                const visibility = coreVisibility({ coreVisibility: coreVisibilities }, field.id);
+                return (
+                  <div key={field.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-center">
+                    <div className="text-sm font-medium">{field.label}</div>
+                    <select
+                      aria-label={`${field.label} visibility`}
+                      value={visibility}
+                      onChange={(event) => setCoreVisibility(field.id, event.target.value as FieldVisibility)}
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    >
+                      {VISIBILITY.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           <div className="space-y-3">
             {fields.map((f, i) => (
               <div key={f.id} className="rounded-2xl border border-border bg-card p-4">

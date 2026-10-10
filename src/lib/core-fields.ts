@@ -16,8 +16,11 @@ export type CoreField = {
 const show = (v: any) => (v === undefined || v === null || v === "" ? "—" : String(v));
 
 export const CORE_FIELDS: CoreField[] = [
+  { id: "full_name", label: "Full name", defaultVisibility: "table", get: (r) => show(r.player?.full_name) },
+  { id: "city", label: "City", defaultVisibility: "table", get: (r) => show(r.player?.city) },
   { id: "email", label: "Email", defaultVisibility: "table", get: (r) => show(r.player?.contact?.email) },
   { id: "phone", label: "Mobile", defaultVisibility: "table", get: (r) => show(r.player?.contact?.phone) },
+  { id: "rating", label: "Rating", defaultVisibility: "table", get: (r) => show(r.player?.rating) },
   { id: "dob", label: "Date of birth", defaultVisibility: "detail", get: (r) => show(r.player?.contact?.dob) },
   { id: "gender", label: "Gender", defaultVisibility: "detail", get: (r) => show(r.player?.gender) },
   { id: "state", label: "State", defaultVisibility: "detail", get: (r) => show(r.player?.state) },
@@ -27,6 +30,7 @@ export const CORE_FIELDS: CoreField[] = [
   { id: "fide_id", label: "FIDE ID", defaultVisibility: "table", get: (r) => show(r.player?.fide_id) },
   { id: "cda_id", label: "CDA ID", defaultVisibility: "detail", get: (r) => show(r.player?.cda_id) },
   { id: "emergency_contact", label: "Emergency contact", defaultVisibility: "private", get: (r) => show(r.player?.contact?.emergency_contact) },
+  { id: "photo", label: "Player photo", defaultVisibility: "detail", get: (r) => show(r.player?.avatar_url) },
 ];
 
 export function coreVisibility(config: any, id: string): FieldVisibility {
