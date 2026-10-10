@@ -119,3 +119,20 @@ export const getArbiterRoster = createServerFn({ method: "POST" })
       rows,
     };
   });
+
+export const getMyArbiterTournaments = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertRole(context.supabase, context.userId, "arbiter");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("tournament_arbiters")
+      .select("tournament_id, tournament:tournaments(name, start_date, pairing_provider, pairing_url)")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((assignment: any) => ({
+      id: assignment.tournament_id as string,
+      ...(assignment.tournament ?? {}),
+    }));
+  });
