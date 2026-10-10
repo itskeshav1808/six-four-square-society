@@ -20,7 +20,7 @@ async function assertRole(supabase: any, userId: string, role: "admin" | "arbite
 
 export const createArbiterAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => accountSchema.parse(input))
+  .validator((input: unknown) => accountSchema.parse(input))
   .handler(async ({ data, context }) => {
     await assertRole(context.supabase, context.userId, "admin");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -67,7 +67,7 @@ export const createArbiterAccount = createServerFn({ method: "POST" })
 
 export const getArbiterRoster = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => rosterSchema.parse(input))
+  .validator((input: unknown) => rosterSchema.parse(input))
   .handler(async ({ data, context }) => {
     await assertRole(context.supabase, context.userId, "arbiter");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -82,9 +82,12 @@ export const getArbiterRoster = createServerFn({ method: "POST" })
 
     const allowedFields = new Set(["full_name", "fide_id", "rating", "gender", "dob", "city", "state", "school", "cda_id"]);
     const visibleFields = (assignment.visible_fields ?? []).filter((field) => allowedFields.has(field));
+    const select = visibleFields.includes("dob")
+      ? "id, category:tournament_categories(name), player:players(full_name, fide_id, rating, gender, city, state, school, cda_id, contact:player_private(dob))"
+      : "id, category:tournament_categories(name), player:players(full_name, fide_id, rating, gender, city, state, school, cda_id)";
     const { data: registrations, error: rosterError } = await supabaseAdmin
       .from("registrations")
-      .select("id, category:tournament_categories(name), player:players(full_name, fide_id, rating, gender, city, state, school, cda_id, contact:player_private(dob))")
+      .select(select)
       .eq("tournament_id", data.tournamentId)
       .eq("status", "approved")
       .eq("is_draft", false)

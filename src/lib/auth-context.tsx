@@ -34,15 +34,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       if (!s) {
         setRole(null);
+        setLoading(false);
       } else {
+        setLoading(true);
         // Defer role fetch (avoid deadlock)
         setTimeout(async () => {
-          const { data } = await supabase
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", s.user.id);
-          const roles = (data ?? []).map((r) => r.role);
-          setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : roles.includes("arbiter") ? "arbiter" : null);
+          try {
+            const { data } = await supabase
+              .from("user_roles")
+              .select("role")
+              .eq("user_id", s.user.id);
+            const roles = (data ?? []).map((r) => r.role);
+            setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : roles.includes("arbiter") ? "arbiter" : null);
+          } finally {
+            setLoading(false);
+          }
         }, 0);
       }
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
