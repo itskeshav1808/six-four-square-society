@@ -89,6 +89,12 @@ function RegisterForm() {
   const customFields: CustomField[] = useMemo(() => formConfig?.fields ?? [], [formConfig]);
   const [customAnswers, setCustomAnswers] = useState<Record<string, any>>({});
 
+  // Editing the FIDE ID invalidates a previous verification/manual fallback.
+  useEffect(() => {
+    setFideVerified(false);
+    setManualRating(false);
+  }, [player.fide_id]);
+
   useEffect(() => {
     if (!authLoading && !user) {
       const next = search.tournament ? `/register?tournament=${encodeURIComponent(search.tournament)}` : "/register";
