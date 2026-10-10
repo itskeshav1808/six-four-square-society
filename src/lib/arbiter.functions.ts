@@ -12,6 +12,18 @@ const accountSchema = z.object({
 
 const rosterSchema = z.object({ tournamentId: z.string().uuid() });
 
+function accountErrorMessage(error: unknown) {
+  if (typeof error === "object" && error !== null) {
+    const details = error as { code?: unknown; message?: unknown; status?: unknown };
+    if (details.code === "weak_password" || (details.status === 422 && typeof details.message === "string" && /weak|common|easy to guess/i.test(details.message))) {
+      return "That password is too common or easy to guess. Choose a stronger temporary password.";
+    }
+    if (typeof details.message === "string" && details.message.trim()) return details.message;
+  }
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return "Could not create the arbiter account. Please try again.";
+}
+
 async function assertRole(supabase: any, userId: string, role: "admin" | "arbiter") {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: role });
   if (error) throw new Error(error.message);
@@ -39,7 +51,7 @@ export const createArbiterAccount = createServerFn({ method: "POST" })
       email_confirm: true,
       user_metadata: { full_name: data.fullName },
     });
-    if (createError || !created.user) throw new Error(createError?.message ?? "Could not create the arbiter sign-in.");
+    if (createError || !created.user) throw new Error(accountErrorMessage(createError));
 
     const userId = created.user.id;
     const { error: roleError } = await supabaseAdmin.from("user_roles").insert({ user_id: userId, role: "arbiter" });

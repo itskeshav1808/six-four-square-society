@@ -40,6 +40,9 @@ function TournamentsAdmin() {
 
   const submitArbiter = async () => {
     if (!arbiterTournamentId) return toast.error("Create or select a tournament first.");
+    if (arbiterName.trim().length < 2) return toast.error("Enter the arbiter’s name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(arbiterEmail.trim())) return toast.error("Enter a valid login email.");
+    if (arbiterPassword.length < 8) return toast.error("Use a temporary password with at least 8 characters.");
     setArbiterBusy(true);
     try {
       await createArbiter({ data: {
