@@ -366,6 +366,8 @@ function RegisterForm() {
               const isPhone = key === "phone" || key === "parent_phone";
               const value = (player as any)[key] as string;
               const showPhoneError = isPhone && value.length > 0 && !isValidIndianPhone(value);
+              const isRating = key === "rating";
+              const ratingLocked = isRating && !fideVerified && !manualRating;
               return (
                 <div key={key} className={key === "emergency_contact" ? "sm:col-span-2" : ""}>
                   <label className="text-sm font-medium" htmlFor={`f-${key}`}>{label}</label>
@@ -375,24 +377,39 @@ function RegisterForm() {
                     inputMode={isPhone ? "numeric" : undefined}
                     maxLength={isPhone ? 10 : undefined}
                     autoComplete={isPhone ? "tel-national" : undefined}
-                    placeholder={isPhone ? "10-digit mobile number" : undefined}
+                    placeholder={isPhone ? "10-digit mobile number" : ratingLocked ? "Enter your FIDE ID first" : undefined}
                     value={value}
+                    disabled={ratingLocked}
                     onChange={(e) =>
                       setPlayer({ ...player, [key]: isPhone ? normalizeIndianPhone(e.target.value) : e.target.value })
                     }
                     required={String(label).includes("*")}
                     aria-invalid={showPhoneError || undefined}
-                    className={`mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm ${showPhoneError ? "border-destructive" : "border-input"}`}
+                    className={`mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed ${showPhoneError ? "border-destructive" : "border-input"}`}
                   />
                   {isPhone && (
                     <div className={`mt-1 text-xs ${showPhoneError ? "text-destructive" : "text-muted-foreground"}`}>
                       {showPhoneError ? "Please enter a valid 10-digit mobile number." : "Indian mobile number, 10 digits (starts with 6–9)."}
                     </div>
                   )}
+                  {isRating && ratingLocked && (
+                    <div className="mt-1 text-xs text-muted-foreground">Your rating is filled automatically from your FIDE ID above.</div>
+                  )}
+                  {isRating && fideVerified && (
+                    <div className="mt-1 text-xs text-gold font-medium">Fetched from FIDE — verified.</div>
+                  )}
+                  {isRating && manualRating && !fideVerified && (
+                    <div className="mt-1 text-xs text-warning">Self-reported — the organizer will re-check this rating.</div>
+                  )}
                   {key === "fide_id" && (
                     <FideBadge
                       fideId={value}
-                      onFound={(r) => setPlayer((p) => (p.rating ? p : { ...p, rating: String(r) }))}
+                      onFound={(r) => {
+                        setFideVerified(true);
+                        setManualRating(false);
+                        setPlayer((p) => ({ ...p, rating: String(r) }));
+                      }}
+                      onGiveUp={() => setManualRating(true)}
                     />
                   )}
                 </div>
