@@ -111,9 +111,13 @@ function RegisterForm() {
     getMyDraftBatch({ data: { tournamentId: tournament.id } }).then(setBatchInfo).catch(() => {});
   }, [user, tournament?.id]);
 
+  // Keep the chosen category in sync with the chosen tournament: only reset
+  // when the current category doesn't belong to this tournament.
   useEffect(() => {
-    if (tournament?.tournament_categories?.[0]) setCategoryId(tournament.tournament_categories[0].id);
-  }, [tournament]);
+    const cats = tournament?.tournament_categories ?? [];
+    if (!cats.length) { setCategoryId(""); return; }
+    if (!cats.some((c: any) => c.id === categoryId)) setCategoryId(cats[0].id);
+  }, [tournament, categoryId]);
 
   const customValid = customFields.every((f) => {
     if (!f.required) return true;
