@@ -29,6 +29,13 @@
       "when": 1791604846700,
       "tag": "0003_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791607138024,
+      "tag": "0004_create_tournament_arbiter_access",
+      "breakpoints": true
     }
   ]
 }
