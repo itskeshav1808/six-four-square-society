@@ -1364,7 +1364,12 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
-      phone_already_registered: { Args: { _phone: string }; Returns: boolean }
+      phone_already_registered:
+        | { Args: { _phone: string }; Returns: boolean }
+        | {
+            Args: { _phone: string; _tournament_id?: string }
+            Returns: boolean
+          }
       player_already_registered: {
         Args: {
           _category_id?: string

@@ -22,6 +22,13 @@
       "when": 1791284905913,
       "tag": "0002_tournament_official_pairing_links",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791604846700,
+      "tag": "0003_migration",
+      "breakpoints": true
     }
   ]
 }
