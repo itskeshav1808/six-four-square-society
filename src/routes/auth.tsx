@@ -150,6 +150,11 @@ function AuthPage() {
           <button disabled={loading} type="submit" className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 disabled:opacity-50">
             {loading ? "…" : mode === "signup" ? "Create account" : "Log in"}
           </button>
+          {mode === "signin" && (
+            <p className="text-xs text-muted-foreground text-center">
+              Forgot your password? Message our WhatsApp helpline or ask the organizer at the check-in desk — they can reset it for you in one tap.
+            </p>
+          )}
         </form>
         <p className="mt-4 text-xs text-muted-foreground text-center">
           Players, volunteers, and admins all use this page. You'll be taken to the right area automatically.
