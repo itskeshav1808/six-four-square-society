@@ -119,7 +119,7 @@ function RegistrationsAdmin() {
                     <span className="mt-0.5 inline-block text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success font-medium">FIDE verified — no recheck needed</span>
                   )}
                   {r.player?.rating && r.custom_fields?.rating_source === "self_reported" && (
-                    <a href={`https://ratings.fide.com/profile/${r.player?.fide_id ?? ""}`} target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning font-medium">Self-reported — recheck on FIDE</span>
+                    <a href={`https://ratings.fide.com/profile/${r.player?.fide_id ?? ""}`} target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning font-medium">Self-reported — recheck on FIDE</a>
                   )}
                 </td>
                 <td className="px-3 py-2 text-xs">{r.player?.contact?.email}<br />{r.player?.contact?.phone}</td>
