@@ -93,13 +93,13 @@ export const getArbiterRoster = createServerFn({ method: "POST" })
 
     const rows = (registrations ?? []).map((registration: any) => {
       const player = registration.player ?? {};
-        const dob = player.contact?.dob ? new Date(`${player.contact.dob}T00:00:00`).getFullYear() : "";
+      const dob = player.contact?.dob ? new Date(`${player.contact.dob}T00:00:00`).getFullYear() : "";
       const values: Record<string, string | number> = {
         full_name: player.full_name ?? "",
         fide_id: player.fide_id ?? "",
         rating: player.rating ?? "",
         gender: player.gender ?? "",
-          dob,
+        dob,
         city: player.city ?? "",
         state: player.state ?? "",
         school: player.school ?? "",

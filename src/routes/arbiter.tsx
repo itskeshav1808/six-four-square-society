@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { Download, ExternalLink, LogOut } from "lucide-react";
+import { Download, ExternalLink, LogOut, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { getArbiterRoster, getMyArbiterTournaments } from "@/lib/arbiter.functions";
@@ -74,7 +74,10 @@ function ArbiterPortal() {
   const exportRoster = () => {
     if (!roster) return;
     const fields = roster.visibleFields;
-    const rows = visibleRows.map((row) => Object.fromEntries(fields.map((field) => [FIELD_LABELS[field] ?? field, row[field] ?? ""])));
+    const rows = visibleRows.map((row) => ({
+      Category: row.category ?? "",
+      ...Object.fromEntries(fields.map((field) => [FIELD_LABELS[field] ?? field, row[field] ?? ""])),
+    }));
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "Approved Players");
     XLSX.writeFile(workbook, `arbiter_roster_${Date.now()}.xlsx`);
@@ -116,6 +119,7 @@ function ArbiterPortal() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {roster?.tournament?.pairing_url && <a href={roster.tournament.pairing_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm"><ExternalLink size={15} />{roster.tournament.pairing_provider || "Official pairings"}</a>}
+            <button onClick={() => tournamentId && loadRoster({ data: { tournamentId } }).then((data) => setRoster(data as Roster)).catch((error) => toast.error(error instanceof Error ? error.message : "Could not refresh the roster."))} disabled={busy || !tournamentId} className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50"><RefreshCw size={15} />Refresh</button>
             <button onClick={exportRoster} disabled={!roster || visibleRows.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50"><Download size={15} />Export Excel</button>
           </div>
         </div>
