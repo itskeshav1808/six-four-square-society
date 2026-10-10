@@ -1,26 +1,62 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Pencil, ExternalLink } from "lucide-react";
+import { createArbiterAccount } from "@/lib/arbiter.functions";
 
 export const Route = createFileRoute("/admin/tournaments")({
   component: TournamentsAdmin,
 });
 
 const empty = { name: "", slug: "", description: "", venue: "", city: "", start_date: "", end_date: "", registration_deadline: "", entry_fee: 0, prize_pool: 0, total_rounds: 7, time_control: "", status: "draft" as const, is_featured: false, cover_image_url: "", pairing_provider: "", pairing_url: "" };
+const arbiterFieldOptions = [
+  ["full_name", "Player name"], ["fide_id", "FIDE ID"], ["rating", "Rating"], ["gender", "Gender"],
+  ["dob", "Date of birth"], ["city", "City"], ["state", "State"], ["school", "Club / School"], ["cda_id", "CDA ID"],
+] as const;
 
 function TournamentsAdmin() {
   const [items, setItems] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
   const [form, setForm] = useState<any>(empty);
   const [busy, setBusy] = useState(false);
+  const [arbiterBusy, setArbiterBusy] = useState(false);
+  const [arbiterName, setArbiterName] = useState("");
+  const [arbiterEmail, setArbiterEmail] = useState("");
+  const [arbiterPassword, setArbiterPassword] = useState("");
+  const [arbiterTournamentId, setArbiterTournamentId] = useState("");
+  const [arbiterFields, setArbiterFields] = useState<string[]>(["full_name", "fide_id", "rating", "gender", "dob"]);
+  const createArbiter = useServerFn(createArbiterAccount);
 
   const load = async () => {
     const { data } = await supabase.from("tournaments").select("*").order("start_date", { ascending: false });
     setItems(data ?? []);
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (!arbiterTournamentId && items.length) setArbiterTournamentId(items[0].id);
+  }, [items, arbiterTournamentId]);
+
+  const submitArbiter = async () => {
+    if (!arbiterTournamentId) return toast.error("Create or select a tournament first.");
+    setArbiterBusy(true);
+    try {
+      await createArbiter({ data: {
+        tournamentId: arbiterTournamentId,
+        fullName: arbiterName,
+        email: arbiterEmail,
+        password: arbiterPassword,
+        visibleFields: arbiterFields,
+      } });
+      toast.success("Arbiter account created and assigned to this tournament.");
+      setArbiterName(""); setArbiterEmail(""); setArbiterPassword("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create the arbiter account.");
+    } finally {
+      setArbiterBusy(false);
+    }
+  };
 
   const save = async () => {
     setBusy(true);
@@ -123,6 +159,41 @@ function TournamentsAdmin() {
           </div>
         </div>
       </div>
+
+      <section className="mt-8 max-w-4xl rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-display text-xl font-semibold">Chief Arbiter Access</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Create a private sign-in for an arbiter. They will only see approved players for the assigned tournament and fields you select.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <label className="text-xs text-muted-foreground">Tournament
+            <select value={arbiterTournamentId} onChange={(event) => setArbiterTournamentId(event.target.value)} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground">
+              <option value="">Select a tournament</option>
+              {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>
+          <label className="text-xs text-muted-foreground">Arbiter name
+            <input value={arbiterName} onChange={(event) => setArbiterName(event.target.value)} autoComplete="name" className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground" />
+          </label>
+          <label className="text-xs text-muted-foreground">Login email
+            <input type="email" value={arbiterEmail} onChange={(event) => setArbiterEmail(event.target.value)} autoComplete="off" className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground" />
+          </label>
+          <label className="text-xs text-muted-foreground">Temporary password (share privately)
+            <input type="password" value={arbiterPassword} onChange={(event) => setArbiterPassword(event.target.value)} autoComplete="new-password" className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground" />
+          </label>
+        </div>
+        <div className="mt-5">
+          <p className="mb-2 text-xs font-medium uppercase text-muted-foreground">Player details visible to the arbiter</p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {arbiterFieldOptions.map(([id, label]) => <label key={id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+              <input type="checkbox" checked={arbiterFields.includes(id)} onChange={(event) => setArbiterFields((current) => event.target.checked ? [...current, id] : current.filter((field) => field !== id))} />
+              {label}
+            </label>)}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Mobile, email, payment information, proofs, and internal notes are never shown in this portal.</p>
+        </div>
+        <button disabled={arbiterBusy || !items.length} onClick={submitArbiter} className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">
+          {arbiterBusy ? "Creating account…" : "Create arbiter access"}
+        </button>
+      </section>
     </div>
   );
 }
