@@ -90,8 +90,6 @@ export function EntriesSheet({ tournamentFilter }: { tournamentFilter: string })
     toast.success(`Exported ${data.length} entries`);
   };
 
-  if (fields.length === 0) return null;
-
   return (
     <div className="mb-6 rounded-2xl border border-border bg-card">
       <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-2 px-4 py-3 text-left">
