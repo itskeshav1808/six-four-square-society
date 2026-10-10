@@ -24,7 +24,6 @@ function RegistrationsAdmin() {
       .from("registrations")
       .select("*, player:players(full_name, city, rating, contact:player_private(email, phone)), tournament:tournaments(id, name), category:tournament_categories(name)")
       .eq("is_draft", false)
-      .is("batch_id", null)
       .order("created_at", { ascending: false });
     setRows(data ?? []);
   };
