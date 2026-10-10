@@ -22,7 +22,7 @@ function RegistrationsAdmin() {
   const load = async () => {
     const { data } = await supabase
       .from("registrations")
-      .select("*, player:players(full_name, city, rating, contact:player_private(email, phone)), tournament:tournaments(id, name), category:tournament_categories(name)")
+      .select("*, player:players(full_name, city, rating, fide_id, contact:player_private(email, phone)), tournament:tournaments(id, name), category:tournament_categories(name)")
       .eq("is_draft", false)
       .order("created_at", { ascending: false });
     setRows(data ?? []);
