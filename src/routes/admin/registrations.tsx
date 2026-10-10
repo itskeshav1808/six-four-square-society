@@ -112,7 +112,16 @@ function RegistrationsAdmin() {
           <tbody>
             {filtered.map((r) => (
               <tr key={r.id} className="border-t border-border hover:bg-muted/20">
-                <td className="px-3 py-2"><div className="font-medium">{r.player?.full_name}</div><div className="text-xs text-muted-foreground">{r.player?.city} · {r.player?.rating || "unrated"}</div></td>
+                <td className="px-3 py-2">
+                  <div className="font-medium">{r.player?.full_name}</div>
+                  <div className="text-xs text-muted-foreground">{r.player?.city} · {r.player?.rating || "unrated"}</div>
+                  {r.player?.rating && r.custom_fields?.rating_source === "fide_verified" && (
+                    <span className="mt-0.5 inline-block text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success font-medium">FIDE verified — no recheck needed</span>
+                  )}
+                  {r.player?.rating && r.custom_fields?.rating_source === "self_reported" && (
+                    <a href={`https://ratings.fide.com/profile/${r.player?.fide_id ?? ""}`} target="_blank" rel="noreferrer" className="mt-0.5 inline-block text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning font-medium">Self-reported — recheck on FIDE</span>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-xs">{r.player?.contact?.email}<br />{r.player?.contact?.phone}</td>
                 <td className="px-3 py-2 text-xs">{r.tournament?.name}</td>
                 <td className="px-3 py-2 text-xs">{r.category?.name}</td>
