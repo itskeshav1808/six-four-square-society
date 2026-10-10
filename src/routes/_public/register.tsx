@@ -204,7 +204,10 @@ function RegisterForm() {
           categoryId,
           avatarUrl,
           slug: slugify(player.full_name),
-          customFields: customAnswers,
+          customFields: {
+            ...customAnswers,
+            rating_source: !player.rating ? "unrated" : fideVerified ? "fide_verified" : "self_reported",
+          },
           player: {
             ...player,
             phone: normalizeIndianPhone(player.phone),
@@ -229,6 +232,8 @@ function RegisterForm() {
 
   const resetForm = () => {
     setPlayer({ ...emptyPlayer });
+    setFideVerified(false);
+    setManualRating(false);
     setPhotoFile(null);
     setPhotoPreview("");
     setCustomAnswers({});
