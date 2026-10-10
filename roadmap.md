@@ -12,8 +12,9 @@
 - [ ] Interactive venue guide — conceptual map built; awaiting the actual venue plan and photos for accurate directions
 
 ## Current approved improvements (in order)
-- [ ] Repair the volunteer camera scanner and make camera failures recoverable
-- [ ] Improve FIDE lookup, require an ID before manual ratings, and distinguish verified/manual ratings for admins
+- [x] Repair the volunteer camera scanner (keep scanner target mounted, stale-instance cleanup, double-tap guard)
+- [x] Improve FIDE lookup (retry with longer timeout), lock rating until FIDE ID verified, manual fallback after failed lookup, verified/self-reported badges for admins
 - [ ] Add every standard registration field to form visibility controls and show a complete Entries Sheet row
 - [ ] Add a restricted Chief Arbiter roster portal and safe tournament-source sync where providers support it
-- [ ] Fix registration visibility, tournament-specific mobile duplicates, ticket QR creation, category switching, pairing-name matching, and forgotten-password guidance
+- [x] Fix registration visibility (removed batch filter hiding online entries), tournament-specific phone duplicate check, category switching sync, forgotten-password guidance
+- [ ] Smart pairing-name matching (Lastname, Firstname / titles / FIDE ID tiebreaker)
