@@ -4,7 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-type Role = "admin" | "volunteer" | null;
+type Role = "admin" | "volunteer" | "arbiter" | null;
 
 interface AuthCtx {
   user: User | null;
@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .select("role")
             .eq("user_id", s.user.id);
           const roles = (data ?? []).map((r) => r.role);
-          setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : null);
+          setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : roles.includes("arbiter") ? "arbiter" : null);
         }, 0);
       }
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .select("role")
           .eq("user_id", data.session.user.id);
         const roles = (r ?? []).map((x) => x.role);
-        setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : null);
+        setRole(roles.includes("admin") ? "admin" : roles.includes("volunteer") ? "volunteer" : roles.includes("arbiter") ? "arbiter" : null);
       }
       setLoading(false);
     });

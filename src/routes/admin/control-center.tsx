@@ -62,32 +62,52 @@ function ControlCenter() {
       const whiteHeader = findHeader(["white", "whiteplayer", "whitename", "playerwhite", "player1"]);
       const blackHeader = findHeader(["black", "blackplayer", "blackname", "playerblack", "player2"]);
       const resultHeader = findHeader(["result", "score", "points"]);
+      const whiteFideHeader = findHeader(["whitefideid", "whitefide", "fideidwhite", "whiteplayerfideid"]);
+      const blackFideHeader = findHeader(["blackfideid", "blackfide", "fideidblack", "blackplayerfideid"]);
       if (!whiteHeader || !blackHeader) throw new Error("Include columns named White and Black (or White Player and Black Player).");
 
       const { data: registrations, error: rosterError } = await supabase
         .from("registrations")
-        .select("player_id, player:players(full_name)")
+        .select("player_id, player:players(full_name, fide_id)")
         .eq("tournament_id", tid)
         .eq("status", "approved");
       if (rosterError) throw rosterError;
       const nameToIds = new Map<string, string[]>();
+      const fideToIds = new Map<string, string[]>();
+      const normalizeName = (value: string) => {
+        let name = value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+        if (name.includes(",")) {
+          const [surname, given] = name.split(",", 2).map((part) => part.trim());
+          if (given && surname) name = `${given} ${surname}`;
+        }
+        return name.replace(/\b(w?gm|w?im|w?fm|w?cm|nm)\b/gi, " ").replace(/[.']/g, "").replace(/\s+/g, " ").trim();
+      };
       for (const registration of registrations ?? []) {
-        const player = registration.player as unknown as { full_name: string } | null;
+        const player = registration.player as unknown as { full_name: string; fide_id: string | null } | null;
         if (!player?.full_name) continue;
-        const key = player.full_name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+        const key = normalizeName(player.full_name);
         nameToIds.set(key, [...(nameToIds.get(key) ?? []), registration.player_id]);
+        const fideId = String(player.fide_id ?? "").replace(/\D/g, "");
+        if (fideId) fideToIds.set(fideId, [...(fideToIds.get(fideId) ?? []), registration.player_id]);
       }
-      const findPlayerId = (value: unknown) => {
+      const findPlayerId = (value: unknown, fideValue: unknown) => {
         const name = String(value ?? "").trim();
         if (!name || /^(bye|\*+)$/i.test(name)) return null;
-        const key = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").toLowerCase();
+        const fideId = String(fideValue ?? "").replace(/\D/g, "");
+        if (fideId) {
+          const fideMatches = fideToIds.get(fideId) ?? [];
+          if (fideMatches.length === 1) return fideMatches[0];
+          if (fideMatches.length > 1) throw new Error(`FIDE ID ${fideId} matches multiple approved players.`);
+          throw new Error(`FIDE ID ${fideId} in the file does not match an approved player.`);
+        }
+        const key = normalizeName(name);
         const matches = nameToIds.get(key) ?? [];
         if (matches.length !== 1) throw new Error(matches.length ? `The roster has more than one player named “${name}”.` : `“${name}” is not on this tournament’s approved roster.`);
         return matches[0];
       };
       const imported = records.flatMap((record, index) => {
-        const white = findPlayerId(record[whiteHeader]);
-        const black = findPlayerId(record[blackHeader]);
+        const white = findPlayerId(record[whiteHeader], whiteFideHeader ? record[whiteFideHeader] : "");
+        const black = findPlayerId(record[blackHeader], blackFideHeader ? record[blackFideHeader] : "");
         if (!white && !black) return [];
         const parsedBoard = boardHeader ? Number.parseInt(String(record[boardHeader]), 10) : index + 1;
         return [{
