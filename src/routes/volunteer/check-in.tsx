@@ -97,8 +97,14 @@ function CheckIn() {
   };
 
   const startScan = async (mode: "environment" | "user" = facing) => {
+    if (starting || scanning) return;
     setStarting(true);
-    const html5 = new Html5Qrcode("qr-reader");
+    // Clear any stale instance from a previous failed/partial start.
+    if (scannerRef.current) {
+      try { await scannerRef.current.clear(); } catch {}
+      scannerRef.current = null;
+    }
+    const html5 = new Html5Qrcode("qr-reader", { verbose: false });
     scannerRef.current = html5;
     try {
       await html5.start({ facingMode: mode }, { fps: 10, qrbox: 250 }, handleScan, () => {});
