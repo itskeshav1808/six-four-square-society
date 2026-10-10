@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin/tournaments")({
 const empty = { name: "", slug: "", description: "", venue: "", city: "", start_date: "", end_date: "", registration_deadline: "", entry_fee: 0, prize_pool: 0, total_rounds: 7, time_control: "", status: "draft" as const, is_featured: false, cover_image_url: "", pairing_provider: "", pairing_url: "" };
 const arbiterFieldOptions = [
   ["full_name", "Player name"], ["fide_id", "FIDE ID"], ["rating", "Rating"], ["gender", "Gender"],
-  ["dob", "Date of birth"], ["city", "City"], ["state", "State"], ["school", "Club / School"], ["cda_id", "CDA ID"],
+  ["dob", "Birth year"], ["city", "City"], ["state", "State"], ["school", "Club / School"], ["cda_id", "CDA ID"],
 ] as const;
 
 function TournamentsAdmin() {

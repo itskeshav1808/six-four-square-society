@@ -20,7 +20,7 @@ const FIELD_LABELS: Record<string, string> = {
   fide_id: "FIDE ID",
   rating: "Rating",
   gender: "Gender",
-  dob: "Date of birth",
+  dob: "Birth year",
   city: "City",
   state: "State",
   school: "Club / School",
