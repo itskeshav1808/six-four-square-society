@@ -63,6 +63,8 @@ function RegisterForm() {
   const { data: tournament } = useSuspenseQuery(tournamentBySlugQuery(tournamentSlug || (upcoming[0]?.slug ?? "")));
 
   const [player, setPlayer] = useState({ ...emptyPlayer });
+  const [fideVerified, setFideVerified] = useState(false);
+  const [manualRating, setManualRating] = useState(false);
   const [batchInfo, setBatchInfo] = useState<Awaited<ReturnType<typeof getMyDraftBatch>> | null>(null);
   const [settings, setSettings] = useState({ threshold: 5, discount: 300, expiryDays: 7 });
   const [unlockedFlash, setUnlockedFlash] = useState(false);
