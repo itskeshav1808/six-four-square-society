@@ -200,6 +200,7 @@ function RegisterForm() {
     try {
       const { data: dup, error: dupErr } = await supabase.rpc("phone_already_registered", {
         _phone: normalizeIndianPhone(player.phone),
+        _tournament_id: tournament.id,
       });
       if (dupErr) throw dupErr;
       if (dup === true) {
