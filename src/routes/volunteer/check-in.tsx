@@ -97,8 +97,14 @@ function CheckIn() {
   };
 
   const startScan = async (mode: "environment" | "user" = facing) => {
+    if (starting || scanning) return;
     setStarting(true);
-    const html5 = new Html5Qrcode("qr-reader");
+    // Clear any stale instance from a previous failed/partial start.
+    if (scannerRef.current) {
+      try { await scannerRef.current.clear(); } catch {}
+      scannerRef.current = null;
+    }
+    const html5 = new Html5Qrcode("qr-reader", { verbose: false });
     scannerRef.current = html5;
     try {
       await html5.start({ facingMode: mode }, { fps: 10, qrbox: 250 }, handleScan, () => {});
@@ -144,18 +150,19 @@ function CheckIn() {
       </select>
 
       <div className="rounded-2xl border border-border bg-card p-4 mb-4">
+        {/* The scanner target must stay mounted at all times: Html5Qrcode
+            attaches to #qr-reader on start, so conditionally rendering it
+            makes the camera fail silently. */}
+        <div id="qr-reader" className={`rounded-lg overflow-hidden ${scanning ? "" : "hidden"}`} />
         {!scanning ? (
           <button onClick={() => startScan()} disabled={starting} className="w-full py-3 rounded-lg bg-primary text-primary-foreground text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60">
             {starting ? <><Loader2 size={16} className="animate-spin" />Requesting camera access…</> : <><Camera size={16} />Start QR scanner</>}
           </button>
         ) : (
-          <>
-            <div id="qr-reader" className="rounded-lg overflow-hidden" />
-            <div className="mt-3 flex gap-2">
-              <button onClick={switchCamera} className="flex-1 py-2 rounded-lg border border-border text-sm inline-flex items-center justify-center gap-2"><SwitchCamera size={16} />Switch camera</button>
-              <button onClick={stopScan} className="flex-1 py-2 rounded-lg border border-border text-sm inline-flex items-center justify-center gap-2"><CameraOff size={16} />Stop</button>
-            </div>
-          </>
+          <div className="mt-3 flex gap-2">
+            <button onClick={switchCamera} className="flex-1 py-2 rounded-lg border border-border text-sm inline-flex items-center justify-center gap-2"><SwitchCamera size={16} />Switch camera</button>
+            <button onClick={stopScan} className="flex-1 py-2 rounded-lg border border-border text-sm inline-flex items-center justify-center gap-2"><CameraOff size={16} />Stop</button>
+          </div>
         )}
         {last && <div className="mt-3 text-center text-sm text-success"><CheckCircle2 className="inline mr-1" size={14} />Last: {last.name} · {last.at.toLocaleTimeString()}</div>}
       </div>

@@ -63,6 +63,8 @@ function RegisterForm() {
   const { data: tournament } = useSuspenseQuery(tournamentBySlugQuery(tournamentSlug || (upcoming[0]?.slug ?? "")));
 
   const [player, setPlayer] = useState({ ...emptyPlayer });
+  const [fideVerified, setFideVerified] = useState(false);
+  const [manualRating, setManualRating] = useState(false);
   const [batchInfo, setBatchInfo] = useState<Awaited<ReturnType<typeof getMyDraftBatch>> | null>(null);
   const [settings, setSettings] = useState({ threshold: 5, discount: 300, expiryDays: 7 });
   const [unlockedFlash, setUnlockedFlash] = useState(false);
@@ -87,6 +89,12 @@ function RegisterForm() {
   const customFields: CustomField[] = useMemo(() => formConfig?.fields ?? [], [formConfig]);
   const [customAnswers, setCustomAnswers] = useState<Record<string, any>>({});
 
+  // Editing the FIDE ID invalidates a previous verification/manual fallback.
+  useEffect(() => {
+    setFideVerified(false);
+    setManualRating(false);
+  }, [player.fide_id]);
+
   useEffect(() => {
     if (!authLoading && !user) {
       const next = search.tournament ? `/register?tournament=${encodeURIComponent(search.tournament)}` : "/register";
@@ -103,9 +111,13 @@ function RegisterForm() {
     getMyDraftBatch({ data: { tournamentId: tournament.id } }).then(setBatchInfo).catch(() => {});
   }, [user, tournament?.id]);
 
+  // Keep the chosen category in sync with the chosen tournament: only reset
+  // when the current category doesn't belong to this tournament.
   useEffect(() => {
-    if (tournament?.tournament_categories?.[0]) setCategoryId(tournament.tournament_categories[0].id);
-  }, [tournament]);
+    const cats = tournament?.tournament_categories ?? [];
+    if (!cats.length) { setCategoryId(""); return; }
+    if (!cats.some((c: any) => c.id === categoryId)) setCategoryId(cats[0].id);
+  }, [tournament, categoryId]);
 
   const customValid = customFields.every((f) => {
     if (!f.required) return true;
@@ -188,6 +200,7 @@ function RegisterForm() {
     try {
       const { data: dup, error: dupErr } = await supabase.rpc("phone_already_registered", {
         _phone: normalizeIndianPhone(player.phone),
+        _tournament_id: tournament.id,
       });
       if (dupErr) throw dupErr;
       if (dup === true) {
@@ -202,7 +215,10 @@ function RegisterForm() {
           categoryId,
           avatarUrl,
           slug: slugify(player.full_name),
-          customFields: customAnswers,
+          customFields: {
+            ...customAnswers,
+            rating_source: !player.rating ? "unrated" : fideVerified ? "fide_verified" : "self_reported",
+          },
           player: {
             ...player,
             phone: normalizeIndianPhone(player.phone),
@@ -227,6 +243,8 @@ function RegisterForm() {
 
   const resetForm = () => {
     setPlayer({ ...emptyPlayer });
+    setFideVerified(false);
+    setManualRating(false);
     setPhotoFile(null);
     setPhotoPreview("");
     setCustomAnswers({});
@@ -364,6 +382,8 @@ function RegisterForm() {
               const isPhone = key === "phone" || key === "parent_phone";
               const value = (player as any)[key] as string;
               const showPhoneError = isPhone && value.length > 0 && !isValidIndianPhone(value);
+              const isRating = key === "rating";
+              const ratingLocked = isRating && !fideVerified && !manualRating;
               return (
                 <div key={key} className={key === "emergency_contact" ? "sm:col-span-2" : ""}>
                   <label className="text-sm font-medium" htmlFor={`f-${key}`}>{label}</label>
@@ -373,24 +393,39 @@ function RegisterForm() {
                     inputMode={isPhone ? "numeric" : undefined}
                     maxLength={isPhone ? 10 : undefined}
                     autoComplete={isPhone ? "tel-national" : undefined}
-                    placeholder={isPhone ? "10-digit mobile number" : undefined}
+                    placeholder={isPhone ? "10-digit mobile number" : ratingLocked ? "Enter your FIDE ID first" : undefined}
                     value={value}
+                    disabled={ratingLocked}
                     onChange={(e) =>
                       setPlayer({ ...player, [key]: isPhone ? normalizeIndianPhone(e.target.value) : e.target.value })
                     }
                     required={String(label).includes("*")}
                     aria-invalid={showPhoneError || undefined}
-                    className={`mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm ${showPhoneError ? "border-destructive" : "border-input"}`}
+                    className={`mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed ${showPhoneError ? "border-destructive" : "border-input"}`}
                   />
                   {isPhone && (
                     <div className={`mt-1 text-xs ${showPhoneError ? "text-destructive" : "text-muted-foreground"}`}>
                       {showPhoneError ? "Please enter a valid 10-digit mobile number." : "Indian mobile number, 10 digits (starts with 6–9)."}
                     </div>
                   )}
+                  {isRating && ratingLocked && (
+                    <div className="mt-1 text-xs text-muted-foreground">Your rating is filled automatically from your FIDE ID above.</div>
+                  )}
+                  {isRating && fideVerified && (
+                    <div className="mt-1 text-xs text-gold font-medium">Fetched from FIDE — verified.</div>
+                  )}
+                  {isRating && manualRating && !fideVerified && (
+                    <div className="mt-1 text-xs text-warning">Self-reported — the organizer will re-check this rating.</div>
+                  )}
                   {key === "fide_id" && (
                     <FideBadge
                       fideId={value}
-                      onFound={(r) => setPlayer((p) => (p.rating ? p : { ...p, rating: String(r) }))}
+                      onFound={(r) => {
+                        setFideVerified(true);
+                        setManualRating(false);
+                        setPlayer((p) => ({ ...p, rating: String(r) }));
+                      }}
+                      onGiveUp={() => setManualRating(true)}
                     />
                   )}
                 </div>
