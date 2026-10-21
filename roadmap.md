@@ -12,7 +12,7 @@
 - [ ] Interactive venue guide — conceptual map built; awaiting the actual venue plan and photos for accurate directions
 
 ## Current approved improvements (in order)
-- [x] Repair the volunteer camera scanner (keep scanner target mounted, stale-instance cleanup, double-tap guard)
+- [x] Repair the volunteer camera scanner (keep scanner target mounted, visible responsive preview area before start, stale-instance cleanup, double-tap guard)
 - [x] Improve FIDE lookup (retry with longer timeout), lock rating until FIDE ID verified, manual fallback after failed lookup, verified/self-reported badges for admins
 - [x] Add every standard registration field to form visibility controls and show a complete Entries Sheet row
 - [x] Add a restricted Chief Arbiter roster portal with selected approved-player fields and Excel export; automatic source sync remains subject to provider-supported API access
