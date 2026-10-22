@@ -9,7 +9,7 @@
 - [x] Official pairing links, pairing-file import, and player board-and-match search
 - [x] Hall of Fame and past tournament archive
 - [x] Admin ticket control, WhatsApp dispatch, and password reset
-- [ ] Interactive venue guide — conceptual map built; awaiting the actual venue plan and photos for accurate directions
+- [ ] Venue guide — illustrative map removed for now; page shows "venue details not uploaded yet" until the organizer supplies the real venue layout
 
 ## Current approved improvements (in order)
 - [x] Repair the volunteer camera scanner (keep scanner target mounted, visible responsive preview area before start, stale-instance cleanup, double-tap guard)
