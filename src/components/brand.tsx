@@ -1,15 +1,17 @@
-import logo from "@/assets/logo-v2.png.asset.json";
+import logo from "@/assets/logo-final.png.asset.json";
 
-export function Brand({ size = 40, showText = true }: { size?: number; showText?: boolean }) {
+/**
+ * Full official logo (knight + wordmark + tagline) with transparent background.
+ * `size` controls the rendered height; width follows the logo's aspect ratio.
+ * `showText` is kept for compatibility — the logo already contains the name.
+ */
+export function Brand({ size = 40 }: { size?: number; showText?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <img src={logo.url} alt="64 Squares Society" width={size} height={size} className="rounded-full ring-1 ring-border" />
-      {showText && (
-        <div className="leading-tight">
-          <div className="font-display text-base font-semibold">64 Squares</div>
-          <div className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground">Society</div>
-        </div>
-      )}
-    </div>
+    <img
+      src={logo.url}
+      alt="64 Squares Society — Every Move Matters"
+      style={{ height: size, width: "auto" }}
+      className="block"
+    />
   );
 }
