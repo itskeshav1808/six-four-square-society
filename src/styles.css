@@ -86,6 +86,8 @@
 }
 
 .dark {
+  /* Cream plate that carries the official logo artwork on dark surfaces */
+  --logo-surface: oklch(0.975 0.014 92);
   --background: oklch(0.16 0.05 303);
   --foreground: oklch(0.965 0.014 92);
   --card: oklch(0.21 0.065 303);
