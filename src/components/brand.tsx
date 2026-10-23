@@ -11,7 +11,7 @@ export function Brand({ size = 40 }: { size?: number; showText?: boolean }) {
       src={logo.url}
       alt="64 Squares Society — Every Move Matters"
       style={{ height: size, width: "auto" }}
-      className="block"
+      className="block dark:rounded-lg dark:bg-logo-surface dark:p-1"
     />
   );
 }
