@@ -41,7 +41,7 @@ const LAYOUTS: Record<"excellence" | "participation", Layout> = {
     photo: { cx: 0.161, cy: 0.469, d: 0.147 },
     name: { cx: 0.613, cy: 0.553 },
     category: { cx: 0.502, cy: 0.606 },
-    rank: { cx: 0.886, cy: 0.522 },
+    rank: { cx: 0.886, cy: 0.518 },
   },
   participation: {
     url: participationTpl.url,
