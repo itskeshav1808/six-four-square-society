@@ -1,8 +1,8 @@
 import { jsPDF } from "jspdf";
 import { PDFDocument } from "pdf-lib";
 import { circleMaskDataUrl } from "./face-crop";
-import excellenceTpl from "@/assets/cert-excellence.png.asset.json";
-import participationTpl from "@/assets/cert-participation.jpg.asset.json";
+import excellenceTpl from "@/assets/cert-excellence-v2.png.asset.json";
+import participationTpl from "@/assets/cert-participation-v2.png.asset.json";
 
 export type CertInput = {
   recipient: string;
@@ -19,8 +19,8 @@ export type CertInput = {
   certType?: string;
 };
 
-/** Template artwork is 1549x1080 (aspect 1.434). */
-const TPL_W = 1549;
+/** BoardWars 2026 — 2nd Edition artwork is 1548x1080 (aspect 1.433). */
+const TPL_W = 1548;
 const TPL_H = 1080;
 
 type Layout = {
@@ -38,17 +38,17 @@ const LAYOUTS: Record<"excellence" | "participation", Layout> = {
   excellence: {
     url: excellenceTpl.url,
     format: "PNG",
-    photo: { cx: 0.157, cy: 0.386, d: 0.155 },
-    name: { cx: 0.607, cy: 0.567 },
-    category: { cx: 0.497, cy: 0.605 },
-    rank: { cx: 0.888, cy: 0.5 },
+    photo: { cx: 0.161, cy: 0.469, d: 0.147 },
+    name: { cx: 0.613, cy: 0.553 },
+    category: { cx: 0.502, cy: 0.606 },
+    rank: { cx: 0.886, cy: 0.518 },
   },
   participation: {
     url: participationTpl.url,
-    format: "JPEG",
-    photo: { cx: 0.198, cy: 0.486, d: 0.154 },
-    name: { cx: 0.705, cy: 0.511 },
-    category: { cx: 0.588, cy: 0.559 },
+    format: "PNG",
+    photo: { cx: 0.202, cy: 0.468, d: 0.14 },
+    name: { cx: 0.665, cy: 0.506 },
+    category: { cx: 0.585, cy: 0.553 },
   },
 };
 
