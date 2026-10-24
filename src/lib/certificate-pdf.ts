@@ -1,8 +1,8 @@
 import { jsPDF } from "jspdf";
 import { PDFDocument } from "pdf-lib";
 import { circleMaskDataUrl } from "./face-crop";
-import excellenceTpl from "@/assets/cert-excellence.png.asset.json";
-import participationTpl from "@/assets/cert-participation.jpg.asset.json";
+import excellenceTpl from "@/assets/cert-excellence-v2.png.asset.json";
+import participationTpl from "@/assets/cert-participation-v2.png.asset.json";
 
 export type CertInput = {
   recipient: string;
