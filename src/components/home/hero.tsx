@@ -1,10 +1,13 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ClientOnly } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useRef } from "react";
+import { lazy, Suspense, useMemo, useRef } from "react";
 import { ArrowRight, CalendarDays, MapPin, Trophy, Timer, Crown } from "lucide-react";
 import { Magnetic } from "@/components/magnetic";
 import { Countdown } from "@/components/countdown";
 import type { Cms } from "@/lib/home-content";
+
+const KnightStage = lazy(() => import("@/components/home/knight-stage").then((m) => ({ default: m.default })));
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -228,9 +231,13 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
 
           <motion.div
             style={{ y: boardY, opacity: boardOpacity }}
-            className="mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:justify-self-end"
+            className="mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:justify-self-end"
           >
-            <LightBoard />
+            <ClientOnly fallback={<LightBoard />}>
+              <Suspense fallback={<LightBoard />}>
+                <KnightStage scrollYProgress={scrollYProgress} />
+              </Suspense>
+            </ClientOnly>
           </motion.div>
         </div>
 
