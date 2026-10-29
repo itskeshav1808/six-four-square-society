@@ -231,9 +231,13 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
 
           <motion.div
             style={{ y: boardY, opacity: boardOpacity }}
-            className="mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:justify-self-end"
+            className="mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:justify-self-end"
           >
-            <LightBoard />
+            <ClientOnly fallback={<LightBoard />}>
+              <Suspense fallback={<LightBoard />}>
+                <KnightStage scrollYProgress={scrollYProgress} />
+              </Suspense>
+            </ClientOnly>
           </motion.div>
         </div>
 
