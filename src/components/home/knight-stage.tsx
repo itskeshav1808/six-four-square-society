@@ -110,6 +110,7 @@ export default function KnightStage({ scrollYProgress }: { scrollYProgress: Moti
       <div className="relative h-full w-full overflow-hidden rounded-[2rem] ring-1 ring-gold/20">
         <Canvas
           camera={{ position: [0, 0.35, 5.1], fov: 34 }}
+          dpr={[1, isMobile ? 1.4 : 1.75]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           style={{ background: "transparent" }}
         >
@@ -127,7 +128,7 @@ export default function KnightStage({ scrollYProgress }: { scrollYProgress: Moti
             <directionalLight position={[-4, 3, -4]} intensity={2.2} color="#9db4ff" />
             <KnightModel scrollYProgress={scrollYProgress} reduce={reduce} onReady={markReady} />
             <ContactShadows
-              position={[0, -0.001, 0]}
+              position={[0, HALF - TARGET_HEIGHT / 2 - 0.002, 0]}
               opacity={0.55}
               scale={6}
               blur={2.4}
