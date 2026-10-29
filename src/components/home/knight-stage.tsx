@@ -158,8 +158,8 @@ export default function KnightStage({ scrollYProgress }: { scrollYProgress: Moti
         {/* Soft fade so the piece appears to rise out of the board */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
-          style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--navy) 80%, transparent), transparent)" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-12"
+          style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--navy) 32%, transparent), transparent)" }}
         />
       </div>
     </div>
