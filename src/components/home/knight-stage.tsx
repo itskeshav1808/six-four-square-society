@@ -67,12 +67,12 @@ function KnightModel({
     g.rotation.y += (targetY - g.rotation.y) * Math.min(1, dt * 3.2);
     g.rotation.x += (targetX - g.rotation.x) * Math.min(1, dt * 3.2);
     if (!reduce) {
-      g.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.045 + sp * 0.25;
+      g.position.y = HALF - TARGET_HEIGHT / 2 + Math.sin(state.clock.elapsedTime * 0.7) * 0.045 + sp * 0.2;
     }
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} position={[0, HALF - TARGET_HEIGHT / 2, 0]}>
       <primitive object={prepared} />
     </group>
   );
