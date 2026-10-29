@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
@@ -24,7 +24,7 @@ function KnightModel({
 }) {
   const { scene } = useGLTF(knightAsset.url);
   const group = useRef<THREE.Group>(null);
-  const { pointer } = useThreeRef();
+  const pointer = useThree((s) => s.pointer);
 
   const prepared = useMemo(() => {
     const clone = scene.clone(true);
@@ -78,11 +78,6 @@ function KnightModel({
   );
 }
 
-/** Tiny shim so the model's useFrame can read the shared pointer state. */
-function useThreeRef() {
-  const ref = useRef<{ pointer: THREE.Vector2 }>({ pointer: new THREE.Vector2() });
-  return ref;
-}
 
 export default function KnightStage({ scrollYProgress }: { scrollYProgress: MotionValue<number> }) {
   const wrapRef = useRef<HTMLDivElement>(null);
