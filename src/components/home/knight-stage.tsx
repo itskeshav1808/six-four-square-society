@@ -12,6 +12,7 @@ import knightAsset from "@/assets/models/chess-knight-dark.glb.asset.json";
  * three.js graph never enters SSR.
  */
 const TARGET_HEIGHT = 2.35;
+const HALF = 0.12;
 
 function KnightModel({
   scrollYProgress,
@@ -108,8 +109,7 @@ export default function KnightStage({ scrollYProgress }: { scrollYProgress: Moti
       />
       <div className="relative h-full w-full overflow-hidden rounded-[2rem] ring-1 ring-gold/20">
         <Canvas
-          camera={{ position: [0, 1.7, 4.6], fov: 32 }}
-          dpr={[1, isMobile ? 1.4 : 1.75]}
+          camera={{ position: [0, 0.35, 5.1], fov: 34 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           style={{ background: "transparent" }}
         >
