@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { CountUp } from "@/components/count-up";
 import { useMounted } from "@/components/home/use-mounted";
+import { Tilt } from "@/components/tilt";
 import type { Cms } from "@/lib/home-content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useMounted } from "@/components/home/use-mounted";
+import { Tilt } from "@/components/tilt";
 import type { Cms } from "@/lib/home-content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -44,15 +45,17 @@ export function Pillars({ cms }: { cms: Cms }) {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, delay: i * 0.1, ease: EASE }}
           >
-            <div className="flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-gold/25 text-2xl text-gold transition-transform duration-500 group-hover:-rotate-12">
-                {GLYPHS[i % GLYPHS.length]}
-              </span>
-              <div>
-                <h3 className="font-display text-2xl font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+            <Tilt className="h-full">
+              <div className="flex items-start gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-gold/25 text-2xl text-gold transition-transform duration-500 group-hover:-rotate-12">
+                  {GLYPHS[i % GLYPHS.length]}
+                </span>
+                <div>
+                  <h3 className="font-display text-2xl font-semibold">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                </div>
               </div>
-            </div>
+            </Tilt>
           </motion.article>
         ))}
       </div>
