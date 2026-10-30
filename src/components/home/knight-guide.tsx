@@ -258,7 +258,6 @@ export default function KnightGuide() {
         ref={wrapRef}
         style={{ opacity, scale, x, y, willChange: "transform, opacity" }}
         className="relative aspect-square w-full"
-        data-scene-ready-pending=""
       >
         {/* Gold halo behind the piece */}
         <div
