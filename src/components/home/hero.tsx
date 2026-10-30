@@ -1,13 +1,10 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ClientOnly } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { lazy, Suspense, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { ArrowRight, CalendarDays, MapPin, Trophy, Timer, Crown } from "lucide-react";
 import { Magnetic } from "@/components/magnetic";
 import { Countdown } from "@/components/countdown";
 import type { Cms } from "@/lib/home-content";
-
-const KnightStage = lazy(() => import("@/components/home/knight-stage").then((m) => ({ default: m.default })));
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -165,7 +162,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
 
       <div className="on-navy relative mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-20 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-          <div>
+          <div className="hero-copy-pad">
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -229,15 +226,12 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             </motion.div>
           </div>
 
+          {/* The 3D knight floats pinned over this board (see knight-guide) */}
           <motion.div
             style={{ y: boardY, opacity: boardOpacity }}
-            className="mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:justify-self-end"
+            className="hero-board mx-auto hidden w-full max-w-[340px] sm:block sm:max-w-[420px] lg:justify-self-end"
           >
-            <ClientOnly fallback={<LightBoard />}>
-              <Suspense fallback={<LightBoard />}>
-                <KnightStage scrollYProgress={scrollYProgress} />
-              </Suspense>
-            </ClientOnly>
+            <LightBoard />
           </motion.div>
         </div>
 

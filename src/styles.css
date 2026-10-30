@@ -411,3 +411,14 @@
     transition: none;
   }
 }
+
+/* Pinned 3D knight guide: hero copy clears the floating knight on phones,
+   and the inline board steps aside while the knight leads. */
+@media (max-width: 1023px) {
+  html.knight-live .hero-copy-pad {
+    padding-top: 17rem;
+  }
+  html.knight-live .hero-board {
+    display: none;
+  }
+}

@@ -99,6 +99,14 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          // Tag WebGL support before first paint so the pinned-knight layout
+          // (extra hero top padding on phones) applies with no shift.
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))document.documentElement.classList.add('knight-live')}catch(e){}",
+          }}
+        />
         <HeadContent />
       </head>
       <body>
