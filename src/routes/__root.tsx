@@ -104,7 +104,6 @@ function RootShell({ children }: { children: ReactNode }) {
           // (extra hero top padding on phones) applies with no shift.
           dangerouslySetInnerHTML={{
             __html:
-              "try{var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))document.documentElement.classList.add('knight-live')}catch(e){}",
           }}
         />
         <HeadContent />
