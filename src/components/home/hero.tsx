@@ -29,7 +29,7 @@ const day = (d?: string | null) =>
  * their posts. Only opacity/transform animate, so it stays smooth on mid-range
  * Android. On mobile the board sits behind the copy at low opacity.
  */
-function LightBoard() {
+function LightBoard({ delay = 0 }: { delay?: number }) {
   const reduce = useReducedMotion();
   const squares = useMemo(() => Array.from({ length: 64 }, (_, i) => i), []);
   const pieces = [
