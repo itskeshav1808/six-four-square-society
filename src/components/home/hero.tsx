@@ -57,7 +57,7 @@ function LightBoard({ delay = 0 }: { delay?: number }) {
               className={dark ? "bg-navy" : "bg-secondary/90"}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: reduce ? 0 : 0.1 + (row + col) * 0.025, ease: "easeOut" }}
+              transition={{ duration: 0.4, delay: reduce ? 0 : delay + 0.1 + (row + col) * 0.025, ease: "easeOut" }}
             >
               {dark ? (
                 <div
@@ -79,7 +79,7 @@ function LightBoard({ delay = 0 }: { delay?: number }) {
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 0.7 }}
+          transition={{ duration: 1.2, delay: delay + 0.7 }}
         />
 
         {/* Pieces take their posts */}
@@ -101,7 +101,7 @@ function LightBoard({ delay = 0 }: { delay?: number }) {
               }}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: "-220%", scale: 0.9 }}
               animate={{ opacity: 1, y: "0%", scale: 1 }}
-              transition={{ duration: 0.7, delay: p.delay, ease: EASE }}
+              transition={{ duration: 0.7, delay: delay + p.delay, ease: EASE }}
             >
               {p.glyph}
             </motion.span>
@@ -113,7 +113,7 @@ function LightBoard({ delay = 0 }: { delay?: number }) {
 }
 
 /** Tournament essentials — always visible, never animated away. */
-function FactTiles({ cms, featured }: { cms: Cms; featured: Featured }) {
+function FactTiles({ cms, featured, delay = 0 }: { cms: Cms; featured: Featured; delay?: number }) {
   const pool = Number(featured?.prize_pool ?? 0);
   const facts = [
     { icon: Crown, label: "Tournament", value: featured?.name ?? cms.t("home_facts_empty", "To be announced") },
@@ -130,7 +130,7 @@ function FactTiles({ cms, featured }: { cms: Cms; featured: Featured }) {
           key={f.label}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.15 + i * 0.07, ease: EASE }}
+          transition={{ duration: 0.5, delay: delay + 1.15 + i * 0.07, ease: EASE }}
           className="square rounded-xl p-3 backdrop-blur-sm"
         >
           <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
