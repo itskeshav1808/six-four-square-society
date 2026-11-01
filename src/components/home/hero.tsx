@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { ArrowRight, CalendarDays, MapPin, Trophy, Timer, Crown } from "lucide-react";
 import { Magnetic } from "@/components/magnetic";
 import { Countdown } from "@/components/countdown";
+import { introDelayMs } from "@/lib/intro-gate";
 import type { Cms } from "@/lib/home-content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -28,7 +29,7 @@ const day = (d?: string | null) =>
  * their posts. Only opacity/transform animate, so it stays smooth on mid-range
  * Android. On mobile the board sits behind the copy at low opacity.
  */
-function LightBoard() {
+function LightBoard({ delay = 0 }: { delay?: number }) {
   const reduce = useReducedMotion();
   const squares = useMemo(() => Array.from({ length: 64 }, (_, i) => i), []);
   const pieces = [
@@ -56,7 +57,7 @@ function LightBoard() {
               className={dark ? "bg-navy" : "bg-secondary/90"}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: reduce ? 0 : 0.1 + (row + col) * 0.025, ease: "easeOut" }}
+              transition={{ duration: 0.4, delay: reduce ? 0 : delay + 0.1 + (row + col) * 0.025, ease: "easeOut" }}
             >
               {dark ? (
                 <div
@@ -78,7 +79,7 @@ function LightBoard() {
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 0.7 }}
+          transition={{ duration: 1.2, delay: delay + 0.7 }}
         />
 
         {/* Pieces take their posts */}
@@ -100,7 +101,7 @@ function LightBoard() {
               }}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: "-220%", scale: 0.9 }}
               animate={{ opacity: 1, y: "0%", scale: 1 }}
-              transition={{ duration: 0.7, delay: p.delay, ease: EASE }}
+              transition={{ duration: 0.7, delay: delay + p.delay, ease: EASE }}
             >
               {p.glyph}
             </motion.span>
@@ -112,7 +113,7 @@ function LightBoard() {
 }
 
 /** Tournament essentials — always visible, never animated away. */
-function FactTiles({ cms, featured }: { cms: Cms; featured: Featured }) {
+function FactTiles({ cms, featured, delay = 0 }: { cms: Cms; featured: Featured; delay?: number }) {
   const pool = Number(featured?.prize_pool ?? 0);
   const facts = [
     { icon: Crown, label: "Tournament", value: featured?.name ?? cms.t("home_facts_empty", "To be announced") },
@@ -129,7 +130,7 @@ function FactTiles({ cms, featured }: { cms: Cms; featured: Featured }) {
           key={f.label}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.15 + i * 0.07, ease: EASE }}
+          transition={{ duration: 0.5, delay: delay + 1.15 + i * 0.07, ease: EASE }}
           className="square rounded-xl p-3 backdrop-blur-sm"
         >
           <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -146,6 +147,9 @@ function FactTiles({ cms, featured }: { cms: Cms; featured: Featured }) {
 export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  // Once-per-session launch screen: hold the hero's entrance until the screen
+  // parts (0 on repeat visits, SSR, and reduced-motion).
+  const [introDelay] = useState(() => introDelayMs());
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const boardY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
   const boardOpacity = useTransform(scrollYProgress, [0, 0.9], [1, reduce ? 1 : 0.25]);
@@ -166,7 +170,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              transition={{ duration: 0.5, delay: introDelay, ease: EASE }}
               className="flex items-center gap-3"
             >
               <span className="h-px w-8 rule-gold" />
@@ -183,7 +187,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
                     style={{ willChange: "transform, opacity" }}
                     initial={reduce ? { opacity: 0 } : { opacity: 0, y: "110%" }}
                     animate={{ opacity: 1, y: "0%" }}
-                    transition={{ duration: 0.9, delay: 0.25 + i * 0.14, ease: EASE }}
+                    transition={{ duration: 0.9, delay: introDelay + 0.25 + i * 0.14, ease: EASE }}
                   >
                     {i === 1 ? <span className="italic text-gradient-gold">{line}</span> : line}
                   </motion.span>
@@ -194,7 +198,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
+              transition={{ duration: 0.7, delay: introDelay + 0.7, ease: EASE }}
               className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg"
             >
               {cms.t("home_hero_subtitle", "Premier chess tournaments by 64 Squares Society.")}
@@ -203,7 +207,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.9, ease: EASE }}
+              transition={{ duration: 0.6, delay: introDelay + 0.9, ease: EASE }}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <Magnetic>
@@ -226,12 +230,12 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             </motion.div>
           </div>
 
-          {/* The 3D knight floats pinned over this board (see knight-guide) */}
+          {/* The illuminated board — squares light, pieces take their posts */}
           <motion.div
             style={{ y: boardY, opacity: boardOpacity }}
             className="hero-board mx-auto hidden w-full max-w-[340px] sm:block sm:max-w-[420px] lg:justify-self-end"
           >
-            <LightBoard />
+            <LightBoard delay={introDelay} />
           </motion.div>
         </div>
 
