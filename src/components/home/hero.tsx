@@ -147,6 +147,9 @@ function FactTiles({ cms, featured, delay = 0 }: { cms: Cms; featured: Featured;
 export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  // Once-per-session launch screen: hold the hero's entrance until the screen
+  // parts (0 on repeat visits, SSR, and reduced-motion).
+  const [introDelay] = useState(() => introDelayMs());
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const boardY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
   const boardOpacity = useTransform(scrollYProgress, [0, 0.9], [1, reduce ? 1 : 0.25]);
@@ -167,7 +170,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              transition={{ duration: 0.5, delay: introDelay, ease: EASE }}
               className="flex items-center gap-3"
             >
               <span className="h-px w-8 rule-gold" />
@@ -184,7 +187,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
                     style={{ willChange: "transform, opacity" }}
                     initial={reduce ? { opacity: 0 } : { opacity: 0, y: "110%" }}
                     animate={{ opacity: 1, y: "0%" }}
-                    transition={{ duration: 0.9, delay: 0.25 + i * 0.14, ease: EASE }}
+                    transition={{ duration: 0.9, delay: introDelay + 0.25 + i * 0.14, ease: EASE }}
                   >
                     {i === 1 ? <span className="italic text-gradient-gold">{line}</span> : line}
                   </motion.span>
@@ -195,7 +198,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
+              transition={{ duration: 0.7, delay: introDelay + 0.7, ease: EASE }}
               className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg"
             >
               {cms.t("home_hero_subtitle", "Premier chess tournaments by 64 Squares Society.")}
@@ -204,7 +207,7 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.9, ease: EASE }}
+              transition={{ duration: 0.6, delay: introDelay + 0.9, ease: EASE }}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <Magnetic>
@@ -227,12 +230,12 @@ export function HomeHero({ cms, featured }: { cms: Cms; featured: Featured }) {
             </motion.div>
           </div>
 
-          {/* The 3D knight floats pinned over this board (see knight-guide) */}
+          {/* The illuminated board — squares light, pieces take their posts */}
           <motion.div
             style={{ y: boardY, opacity: boardOpacity }}
             className="hero-board mx-auto hidden w-full max-w-[340px] sm:block sm:max-w-[420px] lg:justify-self-end"
           >
-            <LightBoard />
+            <LightBoard delay={introDelay} />
           </motion.div>
         </div>
 
