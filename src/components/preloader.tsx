@@ -149,7 +149,6 @@ export default function Preloader() {
             initial={{ opacity: 0 }}
             animate={launched ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.6, delay: launched ? 0.15 : 0, ease: "easeOut" }}
-            aria-hidden={phase === "done"}
           >
             <div className="relative">
               <motion.div

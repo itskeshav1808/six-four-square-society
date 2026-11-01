@@ -13,5 +13,5 @@
 - Store optional official pairing source metadata on tournaments and import official round files into the existing pairing records; public lookup uses only published rounds so external providers remain authoritative without unsupported scraping.
 - Build public event-history pages from completed tournament records and published standings; never invent champion data when final results have not been entered.
 - Label venue diagrams as illustrative until the organizer supplies the approved floor plan and venue photos, because directions must not imply an unverified layout is real.
-- The homepage 3D knight (`src/components/home/knight-stage.tsx`) is client-only: it is `React.lazy`-loaded behind `<ClientOnly>` so the three.js graph never enters the SSR build; new WebGL components must follow the same boundary.
+- The homepage has no persistent WebGL/3D centerpiece — a pinned floating 3D knight was tried and rejected by the organizer; the brand launch is the DOM-only preloader (`src/components/preloader.tsx`, client-only behind `<ClientOnly>`). Do not re-add a floating WebGL piece; any new WebGL component must still be client-only (React.lazy behind `<ClientOnly>`).
 - Public-site inertial scrolling is Lenis (`src/components/smooth-scroll.tsx`), mounted once in `_public.tsx` and skipped under prefers-reduced-motion; do not add other smooth-scroll libs.

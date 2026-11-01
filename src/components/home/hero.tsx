@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowRight, CalendarDays, MapPin, Trophy, Timer, Crown } from "lucide-react";
 import { Magnetic } from "@/components/magnetic";
 import { Countdown } from "@/components/countdown";
