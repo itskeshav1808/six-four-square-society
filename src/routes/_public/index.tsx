@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ClientOnly } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
 import { featuredTournamentQuery, sponsorsQuery, mediaQuery } from "@/lib/supabase-queries";
 import { siteContentAllQuery, makeCms } from "@/lib/home-content";
 import { HomeHero } from "@/components/home/hero";
@@ -17,8 +15,6 @@ import { DailyPuzzle } from "@/components/daily-puzzle";
 import { Reveal } from "@/components/reveal";
 import { ChessScrollBoard } from "@/components/chess-scroll-board";
 import { SfxToggle } from "@/components/sfx-toggle";
-
-const KnightGuide = lazy(() => import("@/components/home/knight-guide").then((m) => ({ default: m.default })));
 
 export const Route = createFileRoute("/_public/")({
   head: () => ({
@@ -73,12 +69,6 @@ function Home() {
 
   return (
     <div className="relative">
-      {/* Pinned 3D knight — floats above the page, turns with scroll */}
-      <ClientOnly>
-        <Suspense fallback={null}>
-          <KnightGuide />
-        </Suspense>
-      </ClientOnly>
       <ScrollProgress />
       <ChessScrollBoard cms={cms} />
       <div className="fixed bottom-4 right-[7.5rem] z-40 flex items-center rounded-full glass px-1.5 py-1.5 shadow-lg">

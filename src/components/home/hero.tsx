@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { ArrowRight, CalendarDays, MapPin, Trophy, Timer, Crown } from "lucide-react";
 import { Magnetic } from "@/components/magnetic";
 import { Countdown } from "@/components/countdown";
+import { introDelayMs } from "@/lib/intro-gate";
 import type { Cms } from "@/lib/home-content";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
