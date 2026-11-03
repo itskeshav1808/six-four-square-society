@@ -11,14 +11,19 @@ import type { CustomField } from "@/routes/admin/form-builder";
 import { useAuth } from "@/lib/auth-context";
 import { ProgressOverlay } from "@/components/progress-overlay";
 import { FideBadge } from "@/components/register/fide-badge";
+import { GrandmasterGambit, GambitPreviewButton } from "@/components/register/grandmaster-gambit";
+import { clearGambit, readGambitDiscount } from "@/lib/gambit";
 import { addDraftEntry, getBatchSettings, getMyDraftBatch, payDraftBatch } from "@/lib/entry-batches.functions";
 
 
-type SearchParams = { tournament?: string };
+type SearchParams = { tournament?: string; gambitPreview?: string };
 
 export const Route = createFileRoute("/_public/register")({
   head: () => ({ meta: [{ title: "Register — 64 Squares Society" }] }),
-  validateSearch: (s: Record<string, unknown>): SearchParams => ({ tournament: s.tournament as string | undefined }),
+  validateSearch: (s: Record<string, unknown>): SearchParams => ({
+    tournament: s.tournament as string | undefined,
+    gambitPreview: s["preview-gambit"] as string | undefined,
+  }),
   loader: ({ context }) => { context.queryClient.ensureQueryData(tournamentsQuery); },
   component: Register,
 });
@@ -77,6 +82,9 @@ function RegisterForm() {
   const [submitting, setSubmitting] = useState(false);
   const [showGateway, setShowGateway] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [gambitDiscount, setGambitDiscount] = useState(0);
+
+  useEffect(() => setGambitDiscount(readGambitDiscount()), []);
 
   // Admin-built custom fields
   const { data: formConfig } = useQuery({
@@ -137,6 +145,7 @@ function RegisterForm() {
   const [checkingPhone, setCheckingPhone] = useState(false);
   const entryCount = batchInfo?.entries?.length ?? 0;
   const payTotal = (batchInfo?.entries ?? []).reduce((a: number, e: any) => a + Number(e.amount ?? 0), 0);
+  const finalTotal = Math.max(0, payTotal - gambitDiscount);
   const unlocked = !!batchInfo?.batch?.discount_applied;
 
   const validateDetails = async () => {
