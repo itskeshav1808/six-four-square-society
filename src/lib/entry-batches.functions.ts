@@ -277,6 +277,10 @@ export const payDraftBatch = createServerFn({ method: "POST" })
     const priced = await applyPricing(supabaseAdmin, batch.id, settings);
     if (priced.entries < 1) throw new Error("Add at least one entry before paying");
 
+    // Grandmaster's Gambit promo: clamped server-side, never below zero.
+    const gambit = Math.max(0, Math.min(Math.round(data.gambitDiscount ?? 0), GAMBIT_DISCOUNT_MAX, priced.total));
+    const paidTotal = priced.total - gambit;
+
     const paidOnline = data.method === "dummy_gateway";
     const entries = await entriesForBatch(supabaseAdmin, batch.id);
 
@@ -300,7 +304,7 @@ export const payDraftBatch = createServerFn({ method: "POST" })
       .insert({
         batch_id: batch.id,
         tournament_id: batch.tournament_id,
-        amount: priced.total,
+        amount: paidTotal,
         method: data.method,
         status: paidOnline ? "verified" : "pending",
         reference: data.dummyPaymentId || null,
@@ -318,6 +322,7 @@ export const payDraftBatch = createServerFn({ method: "POST" })
         dummy_payment_id: data.dummyPaymentId || null,
         proof_url: data.proofUrl || null,
         payment_method: data.method,
+        gambit_discount: gambit,
       })
       .eq("id", batch.id);
 
@@ -368,7 +373,7 @@ export const listAdminEntryBatches = createServerFn({ method: "GET" })
     const { data: batches } = await supabaseAdmin
       .from("entry_batches")
       .select(
-        "id, status, discount_applied, discount_per_entry, dummy_payment_id, expires_at, created_at, user_id, tournament:tournaments(id, name)",
+        "id, status, discount_applied, discount_per_entry, gambit_discount, dummy_payment_id, expires_at, created_at, user_id, tournament:tournaments(id, name)",
       )
       .order("created_at", { ascending: false });
 
