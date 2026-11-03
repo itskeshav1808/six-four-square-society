@@ -126,7 +126,7 @@ export function GambitPreviewButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-4 z-40 rounded-full border border-gold/60 bg-card/95 px-4 py-2 text-xs font-semibold text-gold shadow-lg backdrop-blur hover:opacity-90"
+        className="fixed bottom-6 left-4 z-40 rounded-full border border-gold/60 bg-card/95 px-4 py-2 text-xs font-semibold text-gold shadow-lg backdrop-blur hover:opacity-90"
       >
         🎲 Preview Gambit
       </button>
