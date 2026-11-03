@@ -167,6 +167,7 @@ export type Database = {
           discount_per_entry: number
           dummy_payment_id: string | null
           expires_at: string
+          gambit_discount: number
           id: string
           payment_method: Database["public"]["Enums"]["payment_method"] | null
           proof_url: string | null
@@ -181,6 +182,7 @@ export type Database = {
           discount_per_entry?: number
           dummy_payment_id?: string | null
           expires_at: string
+          gambit_discount?: number
           id?: string
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           proof_url?: string | null
@@ -195,6 +197,7 @@ export type Database = {
           discount_per_entry?: number
           dummy_payment_id?: string | null
           expires_at?: string
+          gambit_discount?: number
           id?: string
           payment_method?: Database["public"]["Enums"]["payment_method"] | null
           proof_url?: string | null

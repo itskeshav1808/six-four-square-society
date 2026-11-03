@@ -118,6 +118,25 @@ export function GrandmasterGambit({
   );
 }
 
+/** Temporary preview launcher: /register?preview-gambit=1 opens the game directly,
+ * so the organizer can try the full animation without filling a registration. */
+export function GambitPreviewButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="fixed bottom-6 left-4 z-40 rounded-full border border-gold/60 bg-card/95 px-4 py-2 text-xs font-semibold text-gold shadow-lg backdrop-blur hover:opacity-90"
+      >
+        🎲 Preview Gambit
+      </button>
+      <AnimatePresence>
+        {open && <GambitGame key="preview" onDone={() => setOpen(false)} onClose={() => setOpen(false)} />}
+      </AnimatePresence>
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* The game itself                                                     */
 /* ------------------------------------------------------------------ */

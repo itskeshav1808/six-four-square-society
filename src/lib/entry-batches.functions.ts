@@ -3,6 +3,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { lineTotal } from "@/lib/entry-batch-pricing";
 
+/** Upper bound on the Gambit promo a client may claim, in rupees. */
+const GAMBIT_DISCOUNT_MAX = 200;
+
 const PHONE = /^[6-9]\d{9}$/;
 
 const playerFields = z.object({
@@ -38,6 +41,9 @@ const paySchema = z.object({
   method: z.enum(["dummy_gateway", "manual_proof"]),
   dummyPaymentId: z.string().trim().max(120).optional().default(""),
   proofUrl: z.string().trim().max(600).optional().default(""),
+  // Grandmaster's Gambit promo. The server clamps this — a client can never
+  // claim more than the advertised maximum discount for the batch.
+  gambitDiscount: z.number().int().min(0).max(GAMBIT_DISCOUNT_MAX).optional().default(0),
 });
 
 function slugify(s: string) {
@@ -271,6 +277,10 @@ export const payDraftBatch = createServerFn({ method: "POST" })
     const priced = await applyPricing(supabaseAdmin, batch.id, settings);
     if (priced.entries < 1) throw new Error("Add at least one entry before paying");
 
+    // Grandmaster's Gambit promo: clamped server-side, never below zero.
+    const gambit = Math.max(0, Math.min(Math.round(data.gambitDiscount ?? 0), GAMBIT_DISCOUNT_MAX, priced.total));
+    const paidTotal = priced.total - gambit;
+
     const paidOnline = data.method === "dummy_gateway";
     const entries = await entriesForBatch(supabaseAdmin, batch.id);
 
@@ -294,7 +304,7 @@ export const payDraftBatch = createServerFn({ method: "POST" })
       .insert({
         batch_id: batch.id,
         tournament_id: batch.tournament_id,
-        amount: priced.total,
+        amount: paidTotal,
         method: data.method,
         status: paidOnline ? "verified" : "pending",
         reference: data.dummyPaymentId || null,
@@ -312,6 +322,7 @@ export const payDraftBatch = createServerFn({ method: "POST" })
         dummy_payment_id: data.dummyPaymentId || null,
         proof_url: data.proofUrl || null,
         payment_method: data.method,
+        gambit_discount: gambit,
       })
       .eq("id", batch.id);
 
@@ -362,7 +373,7 @@ export const listAdminEntryBatches = createServerFn({ method: "GET" })
     const { data: batches } = await supabaseAdmin
       .from("entry_batches")
       .select(
-        "id, status, discount_applied, discount_per_entry, dummy_payment_id, expires_at, created_at, user_id, tournament:tournaments(id, name)",
+        "id, status, discount_applied, discount_per_entry, gambit_discount, dummy_payment_id, expires_at, created_at, user_id, tournament:tournaments(id, name)",
       )
       .order("created_at", { ascending: false });
 
