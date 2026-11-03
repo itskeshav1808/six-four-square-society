@@ -36,6 +36,13 @@
       "when": 1791607138024,
       "tag": "0004_create_tournament_arbiter_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793672081635,
+      "tag": "0005_gambit_discount",
+      "breakpoints": true
     }
   ]
 }
