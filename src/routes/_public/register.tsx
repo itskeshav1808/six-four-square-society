@@ -294,8 +294,11 @@ function RegisterForm() {
           method: payment.method,
           dummyPaymentId: payment.dummy_payment_id ?? "",
           proofUrl: payment.proof_url ?? "",
+          gambitDiscount,
         },
       });
+      // Payment recorded — reset the game so the next registration can play again.
+      clearGambit();
       if (!paid.firstRegistrationId) {
         nav({ to: "/dashboard", replace: true });
         return;
@@ -331,6 +334,7 @@ function RegisterForm() {
       <div className="mb-8">
         <div className="text-xs uppercase tracking-[0.2em] text-gold">Registration</div>
         <h1 className="mt-2 font-display text-4xl font-semibold">Join a tournament</h1>
+        {search.gambitPreview && <GambitPreviewButton />}
       </div>
 
       {entryCount > 0 && (
@@ -538,11 +542,19 @@ function RegisterForm() {
                   <span>₹{e.amount}</span>
                 </div>
               ))}
+              {gambitDiscount > 0 && (
+                <div className="flex justify-between text-xs text-gold">
+                  <span>Grandmaster's Gambit bonus</span>
+                  <span>−₹{gambitDiscount}</span>
+                </div>
+              )}
               <div className="mt-2 flex justify-between items-baseline border-t border-border pt-2">
                 <span className="text-muted-foreground">{unlocked ? `${settings.threshold}+ discount applied (₹${settings.discount} off each)` : `No discount (add ${Math.max(0, settings.threshold - entryCount)} more for ₹${settings.discount} off)`}</span>
-                <span className="font-display text-2xl text-gold">₹{payTotal}</span>
+                <span className="font-display text-2xl text-gold">₹{finalTotal}</span>
               </div>
             </div>
+
+            <GrandmasterGambit total={payTotal} discount={gambitDiscount} onDiscount={setGambitDiscount} />
 
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => setPaymentPath("gateway")} className={`p-4 rounded-xl border text-left ${paymentPath === "gateway" ? "border-primary bg-primary/5" : "border-border"}`}>
@@ -573,7 +585,7 @@ function RegisterForm() {
 
             {paymentPath === "gateway" ? (
               <button disabled={submitting || !termsAccepted} onClick={() => setShowGateway(true)} className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 disabled:opacity-50">
-                {termsAccepted ? `Pay ₹${payTotal}` : "Accept Terms to continue"}
+                {termsAccepted ? `Pay ₹${finalTotal}` : "Accept Terms to continue"}
               </button>
             ) : (
               <div className="space-y-3">
@@ -598,7 +610,7 @@ function RegisterForm() {
         />
       )}
       <AnimatePresence>
-        {showGateway && <DummyRazorpayModal amount={payTotal} tournamentName={tournament?.name ?? ""} onClose={() => setShowGateway(false)} onSuccess={(pid) => { setShowGateway(false); onGatewaySuccess(pid); }} />}
+        {showGateway && <DummyRazorpayModal amount={finalTotal} tournamentName={tournament?.name ?? ""} onClose={() => setShowGateway(false)} onSuccess={(pid) => { setShowGateway(false); onGatewaySuccess(pid); }} />}
       </AnimatePresence>
     </div>
   );
