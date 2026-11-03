@@ -3,6 +3,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { lineTotal } from "@/lib/entry-batch-pricing";
 
+/** Upper bound on the Gambit promo a client may claim, in rupees. */
+const GAMBIT_DISCOUNT_MAX = 200;
+
 const PHONE = /^[6-9]\d{9}$/;
 
 const playerFields = z.object({
@@ -38,6 +41,9 @@ const paySchema = z.object({
   method: z.enum(["dummy_gateway", "manual_proof"]),
   dummyPaymentId: z.string().trim().max(120).optional().default(""),
   proofUrl: z.string().trim().max(600).optional().default(""),
+  // Grandmaster's Gambit promo. The server clamps this — a client can never
+  // claim more than the advertised maximum discount for the batch.
+  gambitDiscount: z.number().int().min(0).max(GAMBIT_DISCOUNT_MAX).optional().default(0),
 });
 
 function slugify(s: string) {
