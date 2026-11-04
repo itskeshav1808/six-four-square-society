@@ -10,7 +10,6 @@ import {
   SHUFFLE_TICKERS,
   SYSTEM_MODAL,
   UPGRADE_QUOTES,
-  clearGambit,
   pick,
   readGambitStatus,
   saveGambitDiscount,
@@ -27,13 +26,16 @@ import {
   sfxWhistle,
 } from "@/lib/gambit-sfx";
 
-type Phase = "reveal" | "shuffle" | "escape" | "select" | "won";
-type BoxId = "queen" | "knight" | "rook";
-type Slots = Record<BoxId, number>;
+type Phase = "arrive" | "chits" | "shuffle" | "stopped" | "escape" | "select" | "won";
+type PieceId = "queen" | "knight" | "rook";
+type Slots = Record<PieceId, number>;
+type ChitState = "hidden" | "shown" | "folding" | "gone";
 
-const SLOT_X = [-100, 0, 100];
-const SELECT_X = [-72, 72];
-const BOX_LABEL: Record<BoxId, string> = { queen: "64% OFF", knight: "₹200 OFF", rook: "₹100 OFF" };
+const PIECE_LABEL: Record<PieceId, string> = {
+  queen: "64% OFF",
+  knight: "₹200 OFF",
+  rook: "₹100 OFF",
+};
 const CONFETTI_COLORS = ["#D4AF37", "#F5E7A3", "#722F37", "#FFFFFF", "#E8C55B"];
 
 /* ------------------------------------------------------------------ */
@@ -142,23 +144,23 @@ export function GambitPreviewButton() {
 /* ------------------------------------------------------------------ */
 
 function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onClose: () => void }) {
-  const [phase, setPhase] = useState<Phase>("reveal");
+  const [phase, setPhase] = useState<Phase>("arrive");
   const [slots, setSlots] = useState<Slots>({ queen: 0, knight: 1, rook: 2 });
-  const [chits, setChits] = useState(false);
-  const [ticker, setTicker] = useState("Three gifts. One Queen. Choose wisely…");
+  const [chitState, setChitState] = useState<ChitState>("hidden");
+  const [ticker, setTicker] = useState("Three pieces step onto the board…");
   const [limbs, setLimbs] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
-  const [sprinting, setSprinting] = useState(false);
-  const [queenStart, setQueenStart] = useState(0);
-  const [queenDir, setQueenDir] = useState(1);
+  const [sprint, setSprint] = useState<{ fromX: number; fromY: number; dir: 1 | -1 } | null>(null);
   const [sysModal, setSysModal] = useState(false);
   const [puff, setPuff] = useState(false);
   const [queenGone, setQueenGone] = useState(false);
-  const [picked, setPicked] = useState<BoxId | null>(null);
+  const [picked, setPicked] = useState<PieceId | null>(null);
   const [wonAmount, setWonAmount] = useState(0);
   const [upgradeMsg, setUpgradeMsg] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
+  const [dim, setDim] = useState({ w: 420, h: 620 });
 
+  const stageRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const after = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -168,15 +170,69 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     return () => stash.forEach((t) => clearTimeout(t));
   }, []);
 
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setDim({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* Triangular formation: vertex 0 = back-centre (raised), 1 & 2 = front left/right. */
+  const s = Math.max(0.62, Math.min(1, dim.w / 440, dim.h / 700));
+  const spread = Math.max(dim.w * 0.27, 84);
+  const topY = -86 * s;
+  const bottomY = 92 * s;
+  const pieceW = 104 * s;
+  const pieceH = 148 * s;
+  const vxOf = (v: number) => [-spread, 0, spread][v];
+  const vyOf = (v: number) => (v === 0 ? topY : bottomY);
+  const exitX = (dir: 1 | -1) => dir * (dim.w / 2 + pieceW);
+
+  const slotsRef = useRef(slots);
+  slotsRef.current = slots;
+
   const swapTwo = () => {
-    setSlots((s) => {
-      const ids: BoxId[] = ["queen", "knight", "rook"];
+    setSlots((cur) => {
+      const ids: PieceId[] = ["queen", "knight", "rook"];
       const a = ids[Math.floor(Math.random() * 3)];
       let b = ids[Math.floor(Math.random() * 3)];
       while (b === a) b = ids[Math.floor(Math.random() * 3)];
-      return { ...s, [a]: s[b], [b]: s[a] };
+      return { ...cur, [a]: cur[b], [b]: cur[a] };
     });
     sfxClatter();
+  };
+
+  const runEscape = () => {
+    setPhase("escape");
+    setTicker(ESCAPE_TICKER);
+    after(900, () => {
+      setLimbs(true);
+      sfxBoing();
+    });
+    after(1700, () => {
+      setBubble(pick(ESCAPE_QUOTES));
+      sfxWhistle();
+    });
+    after(2900, () => {
+      const v = slotsRef.current.queen;
+      const dir: 1 | -1 = v === 0 ? (Math.random() < 0.5 ? -1 : 1) : v === 1 ? -1 : 1;
+      setSprint({ fromX: vxOf(v), fromY: vyOf(v), dir });
+      setBubble(null);
+      sfxSteps();
+    });
+    after(3800, () => setSysModal(true));
+    after(5100, () => {
+      setSysModal(false);
+      setPuff(true);
+      sfxPoof();
+    });
+    after(5500, () => setQueenGone(true));
+    after(6200, () => {
+      setPhase("select");
+      setTicker(SELECT_TICKER_1);
+      after(1900, () => setTicker(SELECT_TICKER_2));
+    });
   };
 
   const startShuffle = () => {
@@ -186,67 +242,43 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     const step = () => {
       swaps += 1;
       swapTwo();
-      if (swaps < 7) after(370, step);
-      else {
-        after(450, () => {
-          setPhase("escape");
-          runEscape();
+      if (swaps < 6) {
+        if (swaps === 3) setTicker(SHUFFLE_TICKERS[1]);
+        after(850, step);
+      } else {
+        after(950, () => {
+          setPhase("stopped");
+          setTicker("The pieces have stopped… now select your discount.");
+          after(1600, runEscape);
         });
       }
     };
-    after(800, step);
-    after(1900, () => setTicker(SHUFFLE_TICKERS[1]));
+    after(600, step);
   };
 
-  const runEscape = () => {
-    setTicker(ESCAPE_TICKER);
-    after(900, () => {
-      setLimbs(true);
-      sfxBoing();
-    });
-    after(1600, () => {
-      setBubble(pick(ESCAPE_QUOTES));
-      sfxWhistle();
-    });
-    after(2800, () => {
-      setSlots((s) => {
-        setQueenStart(SLOT_X[s.queen]);
-        setQueenDir(SLOT_X[s.queen] <= 0 ? -1 : 1);
-        return s;
-      });
-      setSprinting(true);
-      setBubble(null);
-      sfxSteps();
-    });
-    after(3500, () => setSysModal(true));
-    after(4600, () => {
-      setSysModal(false);
-      setPuff(true);
-      sfxPoof();
-      after(350, () => setQueenGone(true));
-    });
-    after(5300, () => {
-      setPhase("select");
-      setTicker(SELECT_TICKER_1);
-      after(1700, () => setTicker(SELECT_TICKER_2));
-    });
-  };
-
-  // Reveal choreography: lids open, chits show, lids snap, shuffle begins.
+  /* Act I: pieces arrive, chits unfold above them, fold again and slip inside. */
   useEffect(() => {
-    after(500, () => {
-      setChits(true);
+    after(400, () => {
+      setPhase("chits");
+      setTicker("Each piece guards a folded chit…");
+    });
+    after(1500, () => {
+      setChitState("shown");
       sfxPop();
     });
-    after(1900, () => {
-      setChits(false);
+    after(3100, () => {
+      setChitState("folding");
       sfxClatter();
     });
-    after(2600, startShuffle);
+    after(3900, () => {
+      setChitState("gone");
+      setTicker("Your fate is sealed inside the pieces.");
+    });
+    after(5000, startShuffle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onPick = (id: BoxId) => {
+  const onPick = (id: PieceId) => {
     if (phase !== "select") return;
     setPicked(id);
     setPhase("won");
@@ -270,23 +302,30 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
 
   const finish = () => onDone(wonAmount);
 
-  const boxX = (id: BoxId): number => {
-    if (phase === "select" || phase === "won") {
-      if (id === "queen") return queenDir * 900;
-      const rest = (["knight", "rook"] as BoxId[]).sort((a, b) => slots[a] - slots[b]);
-      return SELECT_X[rest.indexOf(id)];
+  const queenVisible = !queenGone && phase !== "select" && phase !== "won";
+
+  const positionFor = (id: PieceId): { x: number; y: number; opacity: number; z: number } => {
+    const v = slots[id];
+    if (id === "queen") {
+      return { x: vxOf(v), y: vyOf(v), opacity: 1, z: sprint ? 30 : v === 0 ? 1 : 2 };
     }
-    if (id === "queen" && sprinting) return queenDir * 900;
-    return SLOT_X[slots[id]];
+    if (phase === "select" || phase === "won") {
+      const rest = (["knight", "rook"] as PieceId[]).sort((a, b) => slots[a] - slots[b]);
+      const idx = rest.indexOf(id);
+      return {
+        x: idx === 0 ? -spread : spread,
+        y: bottomY,
+        opacity: phase === "won" && picked !== id ? 0 : 1,
+        z: idx === 0 ? 2 : 3,
+      };
+    }
+    return { x: vxOf(v), y: vyOf(v), opacity: 1, z: v === 0 ? 1 : 2 };
   };
 
-  const boxOpacity = (id: BoxId): number => {
-    if (queenGone && id === "queen") return 0;
-    if (phase === "won") return id === picked ? 1 : 0;
-    return 1;
+  const chitFor = (id: PieceId): ChitState => {
+    if (phase === "won") return picked === id ? "shown" : "hidden";
+    return chitState;
   };
-
-  const queen = phase !== "won" && !queenGone;
 
   return (
     <motion.div
@@ -296,10 +335,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
       className="fixed inset-0 z-[80] flex flex-col bg-background/95 backdrop-blur-md"
     >
       <button
-        onClick={() => {
-          clearGambitPlay();
-          onClose();
-        }}
+        onClick={onClose}
         aria-label="Close the gambit"
         className="absolute right-3 top-3 z-50 rounded-full border border-border p-2 text-muted-foreground hover:text-foreground"
       >
@@ -307,7 +343,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
       </button>
 
       {/* Ticker */}
-      <div className="flex min-h-[3.5rem] items-center justify-center px-6 pt-6">
+      <div className="flex min-h-[3.5rem] items-center justify-center px-6 pt-5">
         <AnimatePresence mode="wait">
           <motion.p
             key={ticker}
@@ -321,15 +357,21 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
         </AnimatePresence>
       </div>
 
-      {/* Stage */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4">
-        {puff && !queenGone && (
-          <div className="absolute z-30" style={{ left: queenDir < 0 ? "4%" : "96%" }}>
+      {/* Stage — everything stays inside this measured box */}
+      <div ref={stageRef} className="relative mx-auto w-full max-w-xl flex-1 overflow-hidden px-2">
+        {/* Smoke puff at the edge where the Queen bolts */}
+        {puff && !queenGone && sprint && (
+          <div className="absolute z-30" style={{ bottom: "16%", [sprint.dir < 0 ? "left" : "right"]: "4%" }}>
             {[0, 1, 2, 3].map((i) => (
               <motion.span
                 key={i}
                 initial={{ opacity: 0.8, scale: 0.4, x: 0, y: 0 }}
-                animate={{ opacity: 0, scale: 2.2, x: queenDir * (20 + i * 14), y: -10 - i * 8 }}
+                animate={{
+                  opacity: 0,
+                  scale: 2.2,
+                  x: sprint.dir * (20 + i * 14),
+                  y: -10 - i * 8,
+                }}
                 transition={{ duration: 0.5, delay: i * 0.05 }}
                 className="absolute h-10 w-10 rounded-full bg-neutral-400/60"
               />
@@ -337,33 +379,45 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
           </div>
         )}
 
-        <div className="relative flex items-center justify-center">
-          {(queen || (!queenGone && phase !== "select")) && <QueenBox
-            x={boxX("queen")}
-            opacity={boxOpacity("queen")}
-            chit={chits}
+        {queenVisible && (
+          <QueenPiece
+            key={sprint ? "sprint" : "idle"}
+            slots={slots}
+            spread={spread}
+            topY={topY}
+            bottomY={bottomY}
+            pieceW={pieceW}
+            pieceH={pieceH}
+            z={sprint ? 30 : slots.queen === 0 ? 1 : 2}
+            chit={chitFor("queen")}
             limbs={limbs}
             bubble={bubble}
             tremble={phase === "escape" && !limbs}
-            sprinting={sprinting}
-          />}
-          <KnightBox
-            x={boxX("knight")}
-            opacity={boxOpacity("knight")}
-            chit={chits || (phase === "won" && picked === "knight")}
-            label={phase === "select" || phase === "won" ? BOX_LABEL.knight : null}
-            onPick={() => onPick("knight")}
-            interactive={phase === "select"}
+            sprint={sprint}
+            exitX={exitX}
           />
-          <RookBox
-            x={boxX("rook")}
-            opacity={boxOpacity("rook")}
-            chit={chits || (phase === "won" && picked === "rook")}
-            label={phase === "select" || phase === "won" ? BOX_LABEL.rook : null}
-            onPick={() => onPick("rook")}
-            interactive={phase === "select"}
-          />
-        </div>
+        )}
+
+        <KnightPiece
+          position={positionFor("knight")}
+          pieceW={pieceW}
+          pieceH={pieceH}
+          chit={chitFor("knight")}
+          label={phase === "select" || phase === "won" ? PIECE_LABEL.knight : null}
+          glow={phase === "select"}
+          onPick={() => onPick("knight")}
+          interactive={phase === "select"}
+        />
+
+        <RookPiece
+          position={positionFor("rook")}
+          pieceW={pieceW}
+          pieceH={pieceH}
+          chit={chitFor("rook")}
+          label={phase === "select" || phase === "won" ? PIECE_LABEL.rook : null}
+          onPick={() => onPick("rook")}
+          interactive={phase === "select"}
+        />
 
         {/* Fake system notification */}
         <AnimatePresence>
@@ -372,7 +426,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
               initial={{ opacity: 0, y: -14, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="absolute left-1/2 top-6 z-40 w-[19rem] max-w-[92vw] -translate-x-1/2 overflow-hidden rounded-lg border border-neutral-300 bg-neutral-100 text-black shadow-2xl"
+              className="absolute left-1/2 top-4 z-40 w-[19rem] max-w-[94vw] -translate-x-1/2 overflow-hidden rounded-lg border border-neutral-300 bg-neutral-100 text-black shadow-2xl"
             >
               <div className="flex items-center justify-between bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white">
                 <span>⚠ {SYSTEM_MODAL.title}</span>
@@ -420,7 +474,11 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
                 </motion.div>
                 <div className="mt-1 text-sm text-muted-foreground">₹200 OFF your entry fee</div>
                 {upgradeMsg && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 max-w-xs text-xs text-gold">
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mx-auto mt-3 max-w-xs text-xs text-gold"
+                  >
                     {upgradeMsg}
                   </motion.div>
                 )}
@@ -439,65 +497,80 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
         </AnimatePresence>
       </div>
 
-      <div className="pb-8 text-center text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+      <div className="pb-7 pt-2 text-center text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
         Grandmaster's Gambit · 64 Squares Society
       </div>
     </motion.div>
   );
 }
 
-/** Escape hatch if the participant closes mid-game: nothing is claimed. */
-function clearGambitPlay() {
-  /* Closing mid-game keeps the game unplayed — the card reappears. */
-}
-
 /* ------------------------------------------------------------------ */
-/* Gift boxes                                                          */
+/* Shared piece scaffolding                                            */
 /* ------------------------------------------------------------------ */
 
-function BoxShell({
-  x,
-  opacity,
-  children,
+type Position = { x: number; y: number; opacity: number; z: number };
+
+function PieceStage({
+  position,
+  pieceW,
+  pieceH,
   interactive,
   onClick,
-  z = 1,
+  children,
+  whileHover,
 }: {
-  x: number;
-  opacity: number;
-  children: React.ReactNode;
+  position: Position;
+  pieceW: number;
+  pieceH: number;
   interactive?: boolean;
   onClick?: () => void;
-  z?: number;
+  children: React.ReactNode;
+  whileHover?: { scale: number };
 }) {
   return (
-    <motion.button
-      type="button"
+    <motion.div
+      animate={{ x: position.x, y: position.y, opacity: position.opacity }}
+      transition={{ type: "spring", stiffness: 120, damping: 16 }}
+      style={{
+        zIndex: position.z,
+        width: pieceW,
+        height: pieceH,
+        left: "50%",
+        top: "50%",
+        marginLeft: -pieceW / 2,
+        marginTop: -pieceH / 2,
+      }}
+      className={`absolute ${interactive ? "cursor-pointer" : "cursor-default"}`}
       onClick={interactive ? onClick : undefined}
-      animate={{ x, opacity }}
-      transition={{ type: "spring", stiffness: 320, damping: 26 }}
-      style={{ zIndex: z }}
-      className={`relative mx-2 h-40 w-24 shrink-0 cursor-default outline-none sm:h-44 sm:w-28 ${
-        interactive ? "cursor-pointer" : ""
-      }`}
-      whileHover={interactive ? { scale: 1.07 } : undefined}
-      whileTap={interactive ? { scale: 0.96 } : undefined}
+      whileHover={interactive ? whileHover : undefined}
+      whileTap={interactive ? { scale: 0.95 } : undefined}
+      role={interactive ? "button" : undefined}
+      aria-label={interactive ? "Pick this piece" : undefined}
     >
       {children}
-    </motion.button>
+    </motion.div>
   );
 }
 
-function Chit({ show, text }: { show: boolean; text: string }) {
+function Chit({ state, text }: { state: ChitState; text: string }) {
   return (
     <AnimatePresence>
-      {show && (
+      {state !== "hidden" && state !== "gone" && (
         <motion.div
-          initial={{ opacity: 0, y: 22, scale: 0.7 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 18, scale: 0.7 }}
-          transition={{ type: "spring", stiffness: 380, damping: 20 }}
-          className="absolute -top-7 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border border-gold/70 bg-[#f7f1e3] px-2.5 py-1 text-[11px] font-bold text-[#1A1424] shadow-lg"
+          initial={{ opacity: 0, x: "-50%", y: 40, rotate: -10, scale: 0.8 }}
+          animate={
+            state === "folding"
+              ? { opacity: 0, x: "-50%", y: 30, scale: 0.45, rotateX: 82, rotate: 0 }
+              : { opacity: 1, x: "-50%", y: 0, rotate: -3, scale: 1 }
+          }
+          exit={{ opacity: 0, x: "-50%", y: 24, scale: 0.5, transition: { duration: 0.25 } }}
+          transition={
+            state === "folding"
+              ? { duration: 0.65, ease: "easeIn" }
+              : { type: "spring", stiffness: 320, damping: 20 }
+          }
+          style={{ bottom: "100%", marginBottom: 8, transformOrigin: "bottom center" }}
+          className="absolute left-1/2 z-20 whitespace-nowrap rounded-[3px] border border-[#c9b27a] bg-[#f7f1e3] px-2.5 py-1 text-[11px] font-bold text-[#1A1424] shadow-lg"
         >
           {text}
         </motion.div>
@@ -511,10 +584,11 @@ function LabelPlate({ text }: { text: string | null }) {
     <AnimatePresence>
       {text && (
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          className="absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-gold/50 bg-card px-3 py-1 text-[11px] font-semibold text-gold"
+          initial={{ opacity: 0, x: "-50%", y: 8 }}
+          animate={{ opacity: 1, x: "-50%", y: 0 }}
+          exit={{ opacity: 0, x: "-50%" }}
+          style={{ top: "100%", marginTop: 6 }}
+          className="absolute left-1/2 z-20 whitespace-nowrap rounded-full border border-gold/50 bg-card px-3 py-1 text-[11px] font-semibold text-gold"
         >
           {text}
         </motion.div>
@@ -523,34 +597,83 @@ function LabelPlate({ text }: { text: string | null }) {
   );
 }
 
-/* Queen — the 64% decoy: velvet wine, five-point gold crown, ruby jewel. */
-function QueenBox({
-  x,
-  opacity,
+/* ------------------------------------------------------------------ */
+/* The three pieces                                                    */
+/* ------------------------------------------------------------------ */
+
+/* Queen — the 64% decoy: velvet wine silhouette, five-point gold crown, ruby. */
+function QueenPiece({
+  slots,
+  spread,
+  topY,
+  bottomY,
+  pieceW,
+  pieceH,
+  z,
   chit,
   limbs,
   bubble,
   tremble,
-  sprinting,
+  sprint,
+  exitX,
 }: {
-  x: number;
-  opacity: number;
-  chit: boolean;
+  slots: Slots;
+  spread: number;
+  topY: number;
+  bottomY: number;
+  pieceW: number;
+  pieceH: number;
+  z: number;
+  chit: ChitState;
   limbs: boolean;
   bubble: string | null;
   tremble: boolean;
-  sprinting: boolean;
+  sprint: { fromX: number; fromY: number; dir: 1 | -1 } | null;
+  exitX: (dir: 1 | -1) => number;
 }) {
+  const idleX = [-spread, 0, spread][slots.queen];
+  const idleY = slots.queen === 0 ? topY : bottomY;
+  const running = Boolean(sprint);
+
   return (
-    <BoxShell x={x} opacity={opacity} z={sprinting ? 30 : 2}>
-      {/* Speech bubble */}
+    <motion.div
+      key={sprint ? "sprint" : "idle"}
+      initial={sprint ? { x: sprint.fromX, y: sprint.fromY, opacity: 1 } : false}
+      animate={
+        sprint
+          ? {
+              x: [sprint.fromX, sprint.fromX, exitX(sprint.dir)],
+              y: [sprint.fromY, bottomY, bottomY],
+              opacity: 1,
+              rotate: [0, -5, 4, 0],
+            }
+          : { x: idleX, y: idleY, opacity: 1 }
+      }
+      transition={
+        sprint
+          ? { duration: 1.9, times: [0, 0.22, 1], ease: "easeIn", rotate: { duration: 1.9 } }
+          : { type: "spring", stiffness: 120, damping: 16 }
+      }
+      style={{
+        zIndex: z,
+        width: pieceW,
+        height: pieceH,
+        left: "50%",
+        top: "50%",
+        marginLeft: -pieceW / 2,
+        marginTop: -pieceH / 2,
+      }}
+      className="absolute"
+    >
+      {/* Speech bubble — clamped above the piece, always inside the stage */}
       <AnimatePresence>
         {bubble && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.8 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="absolute -top-24 left-1/2 z-30 w-44 -translate-x-1/2 rounded-xl bg-white px-3 py-2 text-center text-[11px] font-medium text-black shadow-xl"
+            initial={{ opacity: 0, x: "-50%", y: 8, scale: 0.85 }}
+            animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
+            exit={{ opacity: 0, x: "-50%", y: -6 }}
+            style={{ bottom: "100%", marginBottom: 34 }}
+            className="absolute left-1/2 z-30 w-48 max-w-[70vw] rounded-xl bg-white px-3 py-2 text-center text-[11px] font-medium text-black shadow-xl"
           >
             {bubble}
             <div className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white" />
@@ -558,43 +681,47 @@ function QueenBox({
         )}
       </AnimatePresence>
 
-      <Chit show={chit} text="64% OFF" />
+      <Chit state={chit} text="64% OFF" />
 
-      {/* Cartoon limbs */}
+      {/* Cartoon limbs — arms and running legs */}
       <AnimatePresence>
         {limbs && (
           <>
             <motion.div
               initial={{ opacity: 0, scale: 0.3 }}
-              animate={{ opacity: 1, scale: 1, rotate: sprinting ? [-30, 30] : -24 }}
-              transition={{ rotate: sprinting ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              className="absolute left-[-14px] top-14 z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              animate={{ opacity: 1, scale: 1, rotate: running ? [-38, 34] : -24 }}
+              transition={{ rotate: running ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
+              style={{ left: -12, top: pieceH * 0.42 }}
+              className="absolute z-0 h-9 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
             >
-              <div className="absolute -right-2 top-6 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
+              <div className="absolute -right-2 top-7 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, scale: 0.3 }}
-              animate={{ opacity: 1, scale: 1, rotate: sprinting ? [30, -30] : 24 }}
-              transition={{ rotate: sprinting ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              className="absolute right-[-14px] top-14 z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              animate={{ opacity: 1, scale: 1, rotate: running ? [34, -38] : 24 }}
+              transition={{ rotate: running ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
+              style={{ right: -12, top: pieceH * 0.42 }}
+              className="absolute z-0 h-9 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
             >
-              <div className="absolute -left-2 top-6 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
+              <div className="absolute -left-2 top-7 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0, rotate: sprinting ? [24, -28] : 14 }}
-              transition={{ rotate: sprinting ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              className="absolute -bottom-5 left-6 z-0 h-7 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              animate={{ opacity: 1, y: 0, rotate: running ? [26, -30] : 14 }}
+              transition={{ rotate: running ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
+              style={{ left: pieceW * 0.28, bottom: -14 }}
+              className="absolute z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
             >
-              <div className="absolute -left-2 top-5 h-2.5 w-5 rounded-full bg-[#1A1424]" />
+              <div className="absolute -left-2 top-6 h-2.5 w-5 rounded-full bg-[#1A1424]" />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0, rotate: sprinting ? [-28, 24] : -10 }}
-              transition={{ rotate: sprinting ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              className="absolute -bottom-5 right-6 z-0 h-7 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              animate={{ opacity: 1, y: 0, rotate: running ? [-30, 26] : -10 }}
+              transition={{ rotate: running ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
+              style={{ right: pieceW * 0.28, bottom: -14 }}
+              className="absolute z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
             >
-              <div className="absolute -right-2 top-5 h-2.5 w-5 rounded-full bg-[#1A1424]" />
+              <div className="absolute -right-2 top-6 h-2.5 w-5 rounded-full bg-[#1A1424]" />
             </motion.div>
           </>
         )}
@@ -605,132 +732,181 @@ function QueenBox({
         <motion.div
           animate={{ y: [0, 10, 14], opacity: [0, 1, 0] }}
           transition={{ duration: 0.9, repeat: Infinity }}
-          className="absolute -right-1 top-8 z-30 h-2.5 w-2 rounded-full border-b-2 border-l-2 border-sky-300"
+          style={{ right: 2, top: pieceH * 0.2 }}
+          className="absolute z-30 h-2.5 w-2 rounded-full border-b-2 border-l-2 border-sky-300"
         />
       )}
 
       <motion.svg
-        viewBox="0 0 120 150"
-        className="h-full w-full drop-shadow-xl"
-        animate={tremble ? { rotate: [-3, 3, -3, 3, 0] } : { rotate: 0 }}
-        transition={{ duration: 0.8 }}
+        viewBox="0 0 120 170"
+        className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
+        animate={tremble ? { rotate: [-3, 3, -3, 3, 0] } : running ? { rotate: [4, -2] } : { rotate: 0 }}
+        transition={
+          tremble
+            ? { duration: 0.5, repeat: Infinity }
+            : running
+              ? { duration: 0.3, repeat: Infinity, repeatType: "mirror" }
+              : undefined
+        }
+        style={{ transformOrigin: "50% 90%" }}
       >
         <defs>
           <linearGradient id="gq-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#722F37" />
-            <stop offset="1" stopColor="#481c23" />
+            <stop offset="0" stopColor="#7d3a44" />
+            <stop offset="0.55" stopColor="#722F37" />
+            <stop offset="1" stopColor="#4a1d24" />
           </linearGradient>
         </defs>
-        <rect x="16" y="60" width="88" height="78" rx="10" fill="url(#gq-body)" stroke="#D4AF37" strokeWidth="2" />
-        <rect x="24" y="70" width="72" height="10" rx="4" fill="#D4AF37" opacity="0.35" />
-        <text x="60" y="106" textAnchor="middle" fontSize="13" fontWeight="700" fill="#F5E7A3" fontFamily="serif">
-          ♛ 64%
-        </text>
-        <g>
-          <path
-            d="M22 60 L28 32 L41 50 L53 26 L60 46 L67 26 L79 50 L92 32 L98 60 Z"
-            fill="#5a252d"
-            stroke="#D4AF37"
-            strokeWidth="2"
-          />
-          <circle cx="60" cy="45" r="4.5" fill="#e0115f" stroke="#D4AF37" strokeWidth="1.5" />
-        </g>
+        {/* Plinth */}
+        <rect x="20" y="152" width="80" height="10" rx="3" fill="#2b222e" stroke="#D4AF37" strokeWidth="1.6" />
+        <rect x="26" y="142" width="68" height="12" rx="3" fill="#3a2c38" stroke="#D4AF37" strokeWidth="1.4" />
+        {/* Skirt */}
+        <path d="M46 116 L74 116 L84 142 L36 142 Z" fill="url(#gq-body)" stroke="#D4AF37" strokeWidth="1.6" />
+        {/* Body */}
+        <path d="M44 56 L76 56 L72 118 L48 118 Z" fill="url(#gq-body)" stroke="#D4AF37" strokeWidth="1.6" />
+        <rect x="42" y="84" width="36" height="5" rx="2.5" fill="#D4AF37" opacity="0.75" />
+        <circle cx="60" cy="72" r="6" fill="#e0115f" stroke="#D4AF37" strokeWidth="1.6" />
+        {/* Collar + head */}
+        <rect x="48" y="44" width="24" height="12" rx="4" fill="#5a252d" stroke="#D4AF37" strokeWidth="1.4" />
+        {/* Crown */}
+        <path
+          d="M40 44 L44 24 L52 38 L60 14 L68 38 L76 24 L80 44 Z"
+          fill="#D4AF37"
+          stroke="#F5E7A3"
+          strokeWidth="1.2"
+        />
+        <circle cx="44" cy="22" r="3" fill="#F5E7A3" />
+        <circle cx="60" cy="12" r="3.4" fill="#e0115f" stroke="#F5E7A3" strokeWidth="1" />
+        <circle cx="76" cy="22" r="3" fill="#F5E7A3" />
+        <rect x="38" y="42" width="44" height="5" rx="2.5" fill="#D4AF37" />
       </motion.svg>
-    </BoxShell>
+    </motion.div>
   );
 }
 
-/* Knight — the ₹200 hero: obsidian facets, brushed-gold edges, official crest. */
-function KnightBox({
-  x,
-  opacity,
+/* Knight — the ₹200 hero: faceted obsidian with brushed-gold edges, official crest. */
+function KnightPiece({
+  position,
+  pieceW,
+  pieceH,
   chit,
   label,
+  glow,
   onPick,
   interactive,
 }: {
-  x: number;
-  opacity: number;
-  chit: boolean;
+  position: Position;
+  pieceW: number;
+  pieceH: number;
+  chit: ChitState;
   label: string | null;
+  glow: boolean;
   onPick: () => void;
   interactive: boolean;
 }) {
   return (
-    <BoxShell x={x} opacity={opacity} interactive={interactive} onClick={onPick} z={3}>
-      <Chit show={chit} text="₹200 OFF" />
+    <PieceStage position={position} pieceW={pieceW} pieceH={pieceH} interactive={interactive} onClick={onPick} whileHover={{ scale: 1.09 }}>
+      <Chit state={chit} text="₹200 OFF" />
       <LabelPlate text={label} />
       <motion.svg
-        viewBox="0 0 120 150"
-        className="h-full w-full drop-shadow-[0_0_18px_rgba(212,175,55,0.35)]"
-        animate={interactive ? { y: [0, -5, 0] } : { y: 0 }}
+        viewBox="0 0 120 170"
+        className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
+        style={{ filter: glow ? "drop-shadow(0 0 14px rgba(212,175,55,0.75))" : undefined }}
+        animate={interactive ? { y: [0, -6, 0] } : { y: 0 }}
         transition={{ duration: 1.4, repeat: interactive ? Infinity : 0 }}
       >
         <defs>
           <linearGradient id="gk-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#241b31" />
+            <stop offset="0" stopColor="#2c2138" />
             <stop offset="0.5" stopColor="#17121f" />
             <stop offset="1" stopColor="#0F0D15" />
           </linearGradient>
-          <radialGradient id="gk-plate" cx="0.5" cy="0.45" r="0.6">
-            <stop offset="0" stopColor="#fdf8ec" />
-            <stop offset="1" stopColor="#e8d9b8" />
-          </radialGradient>
         </defs>
-        <polygon points="18,62 60,44 102,62 94,138 26,138" fill="url(#gk-body)" stroke="#D4AF37" strokeWidth="2" />
-        <polygon points="18,62 60,30 102,62 60,50" fill="#2c2138" stroke="#D4AF37" strokeWidth="2" />
-        <line x1="60" y1="50" x2="60" y2="136" stroke="#D4AF37" strokeWidth="1" opacity="0.4" />
-        <line x1="18" y1="62" x2="94" y2="136" stroke="#D4AF37" strokeWidth="0.8" opacity="0.25" />
-        <line x1="102" y1="62" x2="26" y2="136" stroke="#D4AF37" strokeWidth="0.8" opacity="0.25" />
-        <circle cx="60" cy="96" r="27" fill="url(#gk-plate)" />
-        <image href={logo.url} x="34" y="72" width="52" height="48" preserveAspectRatio="xMidYMid meet" />
+        {/* Base */}
+        <rect x="18" y="156" width="84" height="9" rx="3" fill="#2b222e" stroke="#D4AF37" strokeWidth="1.6" />
+        <rect x="24" y="146" width="72" height="12" rx="3" fill="#1c1626" stroke="#D4AF37" strokeWidth="1.4" />
+        {/* Head silhouette */}
+        <path
+          d="M34 146 C30 116 36 102 48 92 C40 87 35 76 39 63 C44 46 58 32 76 29 C86 27 91 34 87 43 L83 55 C94 62 100 77 100 96 C100 122 92 146 88 146 Z"
+          fill="url(#gk-body)"
+          stroke="#D4AF37"
+          strokeWidth="2"
+        />
+        {/* Facet lines */}
+        <path d="M48 92 L60 70 L83 55" fill="none" stroke="#D4AF37" strokeWidth="1" opacity="0.5" />
+        <path d="M39 63 L60 70 L64 100 L48 120" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.35" />
+        <path d="M83 55 L74 96 L88 130" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.35" />
+        {/* Eye */}
+        <circle cx="66" cy="52" r="3.6" fill="#D4AF37" />
+        {/* Wine facet accent */}
+        <path d="M60 70 L83 55 L74 96 Z" fill="#722F37" opacity="0.55" />
+        {/* Crest medallion with the official emblem */}
+        <circle cx="62" cy="126" r="15" fill="#f5ecd6" stroke="#D4AF37" strokeWidth="2" />
+        <image
+          href={logo.url}
+          x="50"
+          y="116"
+          width="24"
+          height="20"
+          preserveAspectRatio="xMidYMid meet"
+        />
       </motion.svg>
-    </BoxShell>
+    </PieceStage>
   );
 }
 
 /* Rook — ₹100: granite battlement with a wax seal. */
-function RookBox({
-  x,
-  opacity,
+function RookPiece({
+  position,
+  pieceW,
+  pieceH,
   chit,
   label,
   onPick,
   interactive,
 }: {
-  x: number;
-  opacity: number;
-  chit: boolean;
+  position: Position;
+  pieceW: number;
+  pieceH: number;
+  chit: ChitState;
   label: string | null;
   onPick: () => void;
   interactive: boolean;
 }) {
   return (
-    <BoxShell x={x} opacity={opacity} interactive={interactive} onClick={onPick} z={2}>
-      <Chit show={chit} text="₹100 OFF" />
+    <PieceStage position={position} pieceW={pieceW} pieceH={pieceH} interactive={interactive} onClick={onPick} whileHover={{ scale: 1.09 }}>
+      <Chit state={chit} text="₹100 OFF" />
       <LabelPlate text={label} />
-      <svg viewBox="0 0 120 150" className="h-full w-full drop-shadow-xl">
+      <svg viewBox="0 0 120 170" className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
         <defs>
           <linearGradient id="gr-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#767b84" />
-            <stop offset="1" stopColor="#43474e" />
+            <stop offset="0" stopColor="#7c828c" />
+            <stop offset="1" stopColor="#40434a" />
           </linearGradient>
         </defs>
+        {/* Plinth */}
+        <rect x="16" y="156" width="88" height="9" rx="3" fill="#2b2d33" stroke="#D4AF37" strokeWidth="1.6" />
+        <rect x="22" y="146" width="76" height="12" rx="3" fill="#4a4d55" stroke="#D4AF37" strokeWidth="1.4" />
+        {/* Battlement */}
         <path
-          d="M18 62 L18 44 L32 44 L32 34 L46 34 L46 44 L60 44 L60 34 L74 34 L74 44 L88 44 L88 34 L102 34 L102 44 L102 62 Z"
-          fill="#5a5e66"
+          d="M30 44 L30 30 L44 30 L44 38 L53 38 L53 30 L67 30 L67 38 L76 38 L76 30 L90 30 L90 44 Z"
+          fill="#5c6068"
           stroke="#D4AF37"
-          strokeWidth="2"
+          strokeWidth="1.6"
         />
-        <rect x="18" y="62" width="84" height="76" rx="6" fill="url(#gr-body)" stroke="#D4AF37" strokeWidth="2" />
-        <line x1="18" y1="88" x2="102" y2="88" stroke="#3a3d43" strokeWidth="2" />
-        <line x1="18" y1="112" x2="102" y2="112" stroke="#3a3d43" strokeWidth="2" />
-        <circle cx="60" cy="100" r="13" fill="#7a1f2b" stroke="#5c1119" strokeWidth="2" />
-        <text x="60" y="105" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D4AF37" fontFamily="serif">
+        {/* Neck */}
+        <rect x="32" y="44" width="56" height="10" fill="#54575e" stroke="#D4AF37" strokeWidth="1.4" />
+        {/* Body */}
+        <path d="M36 54 L84 54 L78 146 L42 146 Z" fill="url(#gr-body)" stroke="#D4AF37" strokeWidth="1.6" />
+        <line x1="38" y1="82" x2="82" y2="82" stroke="#35373c" strokeWidth="2" />
+        <line x1="39" y1="112" x2="81" y2="112" stroke="#35373c" strokeWidth="2" />
+        {/* Wax seal */}
+        <circle cx="60" cy="97" r="13" fill="#7a1f2b" stroke="#5c1119" strokeWidth="2" />
+        <text x="60" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D4AF37" fontFamily="serif">
           64
         </text>
       </svg>
-    </BoxShell>
+    </PieceStage>
   );
 }
 
