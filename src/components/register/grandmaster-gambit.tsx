@@ -187,7 +187,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   const bottomY = 100 * s;
   const pieceW = 104 * s;
   const pieceH = 148 * s;
-  const vxOf = (v: number) => [-spread, 0, spread][v];
+  const vxOf = (v: number) => [0, -spread, spread][v];
   const vyOf = (v: number) => (v === 0 ? topY : bottomY);
   const exitX = (dir: 1 | -1) => dir * (dim.w / 2 + pieceW);
 
@@ -634,7 +634,7 @@ function QueenPiece({
   sprint: { fromX: number; fromY: number; dir: 1 | -1 } | null;
   exitX: (dir: 1 | -1) => number;
 }) {
-  const idleX = [-spread, 0, spread][slots.queen];
+  const idleX = [0, -spread, spread][slots.queen];
   const idleY = slots.queen === 0 ? topY : bottomY;
   const running = Boolean(sprint);
 
