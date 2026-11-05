@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dices, Sparkles, X } from "lucide-react";
-import logo from "@/assets/logo-final.png.asset.json";
+import anthemAsset from "@/assets/anthem.mp3.asset.json";
 import {
   ESCAPE_QUOTES,
   ESCAPE_TICKER,
@@ -19,7 +19,6 @@ import {
 import {
   sfxBoing,
   sfxClatter,
-  sfxFanfare,
   sfxPoof,
   sfxPop,
   sfxSteps,
@@ -147,7 +146,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   const [phase, setPhase] = useState<Phase>("arrive");
   const [slots, setSlots] = useState<Slots>({ queen: 0, knight: 1, rook: 2 });
   const [chitState, setChitState] = useState<ChitState>("hidden");
-  const [ticker, setTicker] = useState("Three pieces step onto the board…");
+  const [ticker, setTicker] = useState("Three Knights step onto the board…");
   const [limbs, setLimbs] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
   const [sprint, setSprint] = useState<{ fromX: number; fromY: number; dir: 1 | -1 } | null>(null);
@@ -167,7 +166,10 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   };
   useEffect(() => {
     const stash = timers.current;
-    return () => stash.forEach((t) => clearTimeout(t));
+    return () => {
+      stash.forEach((t) => clearTimeout(t));
+      stopChorus();
+    };
   }, []);
 
   useEffect(() => {
@@ -180,9 +182,9 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
 
   /* Triangular formation: vertex 0 = back-centre (raised), 1 & 2 = front left/right. */
   const s = Math.max(0.62, Math.min(1, dim.w / 440, dim.h / 700));
-  const spread = Math.max(dim.w * 0.27, 84);
-  const topY = -86 * s;
-  const bottomY = 92 * s;
+  const spread = Math.max(Math.min(dim.w * 0.28, 150), 84);
+  const topY = -110 * s;
+  const bottomY = 100 * s;
   const pieceW = 104 * s;
   const pieceH = 148 * s;
   const vxOf = (v: number) => [-spread, 0, spread][v];
@@ -206,32 +208,32 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   const runEscape = () => {
     setPhase("escape");
     setTicker(ESCAPE_TICKER);
-    after(900, () => {
+    after(2200, () => {
       setLimbs(true);
       sfxBoing();
     });
-    after(1700, () => {
+    after(3600, () => {
       setBubble(pick(ESCAPE_QUOTES));
       sfxWhistle();
     });
-    after(2900, () => {
+    after(7600, () => {
       const v = slotsRef.current.queen;
       const dir: 1 | -1 = v === 0 ? (Math.random() < 0.5 ? -1 : 1) : v === 1 ? -1 : 1;
       setSprint({ fromX: vxOf(v), fromY: vyOf(v), dir });
       setBubble(null);
       sfxSteps();
     });
-    after(3800, () => setSysModal(true));
-    after(5100, () => {
+    after(9800, () => setSysModal(true));
+    after(15000, () => {
       setSysModal(false);
       setPuff(true);
       sfxPoof();
     });
-    after(5500, () => setQueenGone(true));
-    after(6200, () => {
+    after(15500, () => setQueenGone(true));
+    after(16500, () => {
       setPhase("select");
       setTicker(SELECT_TICKER_1);
-      after(1900, () => setTicker(SELECT_TICKER_2));
+      after(3200, () => setTicker(SELECT_TICKER_2));
     });
   };
 
@@ -242,39 +244,40 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     const step = () => {
       swaps += 1;
       swapTwo();
-      if (swaps < 6) {
-        if (swaps === 3) setTicker(SHUFFLE_TICKERS[1]);
-        after(850, step);
+      if (swaps < 10) {
+        if (swaps === 5) setTicker(SHUFFLE_TICKERS[1]);
+        after(swaps < 5 ? 750 : 620, step);
       } else {
-        after(950, () => {
+        after(1100, () => {
           setPhase("stopped");
-          setTicker("The pieces have stopped… now select your discount.");
-          after(1600, runEscape);
+          setTicker("The Knights have stopped… which one hides 64% OFF? 👀");
+          after(3000, () => setTicker("Go on… tap the lucky Knight."));
+          after(5000, runEscape);
         });
       }
     };
-    after(600, step);
+    after(1500, step);
   };
 
   /* Act I: pieces arrive, chits unfold above them, fold again and slip inside. */
   useEffect(() => {
     after(400, () => {
       setPhase("chits");
-      setTicker("Each piece guards a folded chit…");
+      setTicker("Three identical Knights. Three secret chits…");
     });
-    after(1500, () => {
+    after(2000, () => {
       setChitState("shown");
       sfxPop();
     });
-    after(3100, () => {
+    after(6500, () => {
       setChitState("folding");
       sfxClatter();
     });
-    after(3900, () => {
+    after(7600, () => {
       setChitState("gone");
       setTicker("Your fate is sealed inside the pieces.");
     });
-    after(5000, startShuffle);
+    after(10000, startShuffle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -285,16 +288,16 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     if (id === "knight") {
       setWonAmount(200);
       setConfetti(true);
-      sfxFanfare();
+      playChorus();
       setTicker("A worthy move — ₹200 OFF is yours!");
     } else {
       setWonAmount(100);
       setTicker("₹100 OFF… hold on a second.");
-      after(1500, () => {
+      after(2600, () => {
         setWonAmount(200);
         setUpgradeMsg(pick(UPGRADE_QUOTES));
         setConfetti(true);
-        sfxFanfare();
+        playChorus();
         setTicker("Upgraded to ₹200 OFF!");
       });
     }
@@ -403,7 +406,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
           pieceW={pieceW}
           pieceH={pieceH}
           chit={chitFor("knight")}
-          label={phase === "select" || phase === "won" ? PIECE_LABEL.knight : null}
+          label={phase === "won" && picked === "knight" ? PIECE_LABEL.knight : null}
           glow={phase === "select"}
           onPick={() => onPick("knight")}
           interactive={phase === "select"}
@@ -414,7 +417,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
           pieceW={pieceW}
           pieceH={pieceH}
           chit={chitFor("rook")}
-          label={phase === "select" || phase === "won" ? PIECE_LABEL.rook : null}
+          label={phase === "won" && picked === "rook" ? PIECE_LABEL.rook : null}
           onPick={() => onPick("rook")}
           interactive={phase === "select"}
         />
@@ -750,35 +753,7 @@ function QueenPiece({
         }
         style={{ transformOrigin: "50% 90%" }}
       >
-        <defs>
-          <linearGradient id="gq-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7d3a44" />
-            <stop offset="0.55" stopColor="#722F37" />
-            <stop offset="1" stopColor="#4a1d24" />
-          </linearGradient>
-        </defs>
-        {/* Plinth */}
-        <rect x="20" y="152" width="80" height="10" rx="3" fill="#2b222e" stroke="#D4AF37" strokeWidth="1.6" />
-        <rect x="26" y="142" width="68" height="12" rx="3" fill="#3a2c38" stroke="#D4AF37" strokeWidth="1.4" />
-        {/* Skirt */}
-        <path d="M46 116 L74 116 L84 142 L36 142 Z" fill="url(#gq-body)" stroke="#D4AF37" strokeWidth="1.6" />
-        {/* Body */}
-        <path d="M44 56 L76 56 L72 118 L48 118 Z" fill="url(#gq-body)" stroke="#D4AF37" strokeWidth="1.6" />
-        <rect x="42" y="84" width="36" height="5" rx="2.5" fill="#D4AF37" opacity="0.75" />
-        <circle cx="60" cy="72" r="6" fill="#e0115f" stroke="#D4AF37" strokeWidth="1.6" />
-        {/* Collar + head */}
-        <rect x="48" y="44" width="24" height="12" rx="4" fill="#5a252d" stroke="#D4AF37" strokeWidth="1.4" />
-        {/* Crown */}
-        <path
-          d="M40 44 L44 24 L52 38 L60 14 L68 38 L76 24 L80 44 Z"
-          fill="#D4AF37"
-          stroke="#F5E7A3"
-          strokeWidth="1.2"
-        />
-        <circle cx="44" cy="22" r="3" fill="#F5E7A3" />
-        <circle cx="60" cy="12" r="3.4" fill="#e0115f" stroke="#F5E7A3" strokeWidth="1" />
-        <circle cx="76" cy="22" r="3" fill="#F5E7A3" />
-        <rect x="38" y="42" width="44" height="5" rx="2.5" fill="#D4AF37" />
+        <KnightArt uid="q" />
       </motion.svg>
     </motion.div>
   );
@@ -811,45 +786,11 @@ function KnightPiece({
       <motion.svg
         viewBox="0 0 120 170"
         className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
-        style={{ filter: glow ? "drop-shadow(0 0 14px rgba(212,175,55,0.75))" : undefined }}
+        style={{ filter: glow || interactive ? "drop-shadow(0 0 14px rgba(212,175,55,0.75))" : undefined }}
         animate={interactive ? { y: [0, -6, 0] } : { y: 0 }}
         transition={{ duration: 1.4, repeat: interactive ? Infinity : 0 }}
       >
-        <defs>
-          <linearGradient id="gk-body" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2c2138" />
-            <stop offset="0.5" stopColor="#17121f" />
-            <stop offset="1" stopColor="#0F0D15" />
-          </linearGradient>
-        </defs>
-        {/* Base */}
-        <rect x="18" y="156" width="84" height="9" rx="3" fill="#2b222e" stroke="#D4AF37" strokeWidth="1.6" />
-        <rect x="24" y="146" width="72" height="12" rx="3" fill="#1c1626" stroke="#D4AF37" strokeWidth="1.4" />
-        {/* Head silhouette */}
-        <path
-          d="M34 146 C30 116 36 102 48 92 C40 87 35 76 39 63 C44 46 58 32 76 29 C86 27 91 34 87 43 L83 55 C94 62 100 77 100 96 C100 122 92 146 88 146 Z"
-          fill="url(#gk-body)"
-          stroke="#D4AF37"
-          strokeWidth="2"
-        />
-        {/* Facet lines */}
-        <path d="M48 92 L60 70 L83 55" fill="none" stroke="#D4AF37" strokeWidth="1" opacity="0.5" />
-        <path d="M39 63 L60 70 L64 100 L48 120" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.35" />
-        <path d="M83 55 L74 96 L88 130" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.35" />
-        {/* Eye */}
-        <circle cx="66" cy="52" r="3.6" fill="#D4AF37" />
-        {/* Wine facet accent */}
-        <path d="M60 70 L83 55 L74 96 Z" fill="#722F37" opacity="0.55" />
-        {/* Crest medallion with the official emblem */}
-        <circle cx="62" cy="126" r="15" fill="#f5ecd6" stroke="#D4AF37" strokeWidth="2" />
-        <image
-          href={logo.url}
-          x="50"
-          y="116"
-          width="24"
-          height="20"
-          preserveAspectRatio="xMidYMid meet"
-        />
+        <KnightArt uid="k" />
       </motion.svg>
     </PieceStage>
   );
@@ -877,35 +818,15 @@ function RookPiece({
     <PieceStage position={position} pieceW={pieceW} pieceH={pieceH} interactive={interactive} onClick={onPick} whileHover={{ scale: 1.09 }}>
       <Chit state={chit} text="₹100 OFF" />
       <LabelPlate text={label} />
-      <svg viewBox="0 0 120 170" className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
-        <defs>
-          <linearGradient id="gr-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7c828c" />
-            <stop offset="1" stopColor="#40434a" />
-          </linearGradient>
-        </defs>
-        {/* Plinth */}
-        <rect x="16" y="156" width="88" height="9" rx="3" fill="#2b2d33" stroke="#D4AF37" strokeWidth="1.6" />
-        <rect x="22" y="146" width="76" height="12" rx="3" fill="#4a4d55" stroke="#D4AF37" strokeWidth="1.4" />
-        {/* Battlement */}
-        <path
-          d="M30 44 L30 30 L44 30 L44 38 L53 38 L53 30 L67 30 L67 38 L76 38 L76 30 L90 30 L90 44 Z"
-          fill="#5c6068"
-          stroke="#D4AF37"
-          strokeWidth="1.6"
-        />
-        {/* Neck */}
-        <rect x="32" y="44" width="56" height="10" fill="#54575e" stroke="#D4AF37" strokeWidth="1.4" />
-        {/* Body */}
-        <path d="M36 54 L84 54 L78 146 L42 146 Z" fill="url(#gr-body)" stroke="#D4AF37" strokeWidth="1.6" />
-        <line x1="38" y1="82" x2="82" y2="82" stroke="#35373c" strokeWidth="2" />
-        <line x1="39" y1="112" x2="81" y2="112" stroke="#35373c" strokeWidth="2" />
-        {/* Wax seal */}
-        <circle cx="60" cy="97" r="13" fill="#7a1f2b" stroke="#5c1119" strokeWidth="2" />
-        <text x="60" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D4AF37" fontFamily="serif">
-          64
-        </text>
-      </svg>
+      <motion.svg
+        viewBox="0 0 120 170"
+        className="h-full w-full drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]"
+        style={{ filter: interactive ? "drop-shadow(0 0 14px rgba(212,175,55,0.75))" : undefined }}
+        animate={interactive ? { y: [0, -6, 0] } : { y: 0 }}
+        transition={{ duration: 1.4, repeat: interactive ? Infinity : 0 }}
+      >
+        <KnightArt uid="r" />
+      </motion.svg>
     </PieceStage>
   );
 }
@@ -941,5 +862,88 @@ function Confetti({ n = 44 }: { n?: number }) {
         />
       ))}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Anthem chorus (starts at 01:26) when ₹200 OFF is revealed           */
+/* ------------------------------------------------------------------ */
+
+const CHORUS_START = 86;
+const CHORUS_LENGTH_MS = 22000;
+let chorusAudio: HTMLAudioElement | null = null;
+let chorusFade: number | null = null;
+
+function playChorus() {
+  stopChorus();
+  // Pause the site anthem player so the two don't overlap.
+  document.querySelectorAll("audio").forEach((a) => a.pause());
+  const a = new Audio(anthemAsset.url);
+  a.volume = 0.7;
+  chorusAudio = a;
+  const start = () => {
+    a.currentTime = CHORUS_START;
+    a.play().catch(() => {});
+  };
+  if (a.readyState >= 1) start();
+  else a.addEventListener("loadedmetadata", start, { once: true });
+  chorusFade = window.setTimeout(() => {
+    const iv = window.setInterval(() => {
+      if (!chorusAudio || chorusAudio.volume <= 0.05) {
+        window.clearInterval(iv);
+        stopChorus();
+        return;
+      }
+      chorusAudio.volume = Math.max(0, chorusAudio.volume - 0.05);
+    }, 120);
+  }, CHORUS_LENGTH_MS);
+}
+
+function stopChorus() {
+  if (chorusFade) window.clearTimeout(chorusFade);
+  chorusFade = null;
+  if (chorusAudio) {
+    chorusAudio.pause();
+    chorusAudio = null;
+  }
+}
+
+/* One identical Knight for all three pieces — faceted wine & gold, inspired by the logo crest. */
+function KnightArt({ uid }: { uid: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`kn-wine-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#9a3d48" />
+          <stop offset="0.5" stopColor="#722F37" />
+          <stop offset="1" stopColor="#431a20" />
+        </linearGradient>
+        <linearGradient id={`kn-gold-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F5E7A3" />
+          <stop offset="0.5" stopColor="#D4AF37" />
+          <stop offset="1" stopColor="#9c7a1e" />
+        </linearGradient>
+      </defs>
+      <rect x="18" y="156" width="84" height="9" rx="3" fill={`url(#kn-gold-${uid})`} />
+      <rect x="24" y="146" width="72" height="12" rx="3" fill="#2a1a22" stroke="#D4AF37" strokeWidth="1.4" />
+      <path
+        d="M32 146 L37 120 C39 108 45 99 53 93 L47 87 C37 85 27 79 24 71 L22 63 C22 58 26 56 31 57 L41 60 L45 53 C47 44 53 37 60 33 L63 20 L70 30 C82 31 93 41 97 57 C101 74 99 94 95 112 L91 146 Z"
+        fill={`url(#kn-wine-${uid})`}
+        stroke="#D4AF37"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M60 33 L70 30 L68 50 L50 47 Z" fill={`url(#kn-gold-${uid})`} opacity="0.9" />
+      <path d="M45 53 L68 50 L58 72 Z" fill={`url(#kn-gold-${uid})`} opacity="0.75" />
+      <path d="M24 71 L41 60 L47 87 Z" fill={`url(#kn-gold-${uid})`} opacity="0.55" />
+      <path d="M68 50 L84 44 L80 76 L58 72 Z" fill="#5a222b" opacity="0.8" />
+      <path d="M58 72 L80 76 L72 104 L53 93 Z" fill={`url(#kn-gold-${uid})`} opacity="0.45" />
+      <path d="M80 76 L97 70 L95 112 L72 104 Z" fill="#431a20" opacity="0.7" />
+      <path d="M53 93 L72 104 L66 146 L37 146 L37 120 Z" fill="#8B323C" opacity="0.6" />
+      <path d="M72 104 L95 112 L91 146 L66 146 Z" fill={`url(#kn-gold-${uid})`} opacity="0.35" />
+      <path d="M70 30 L84 44 L97 70" fill="none" stroke="#F5E7A3" strokeWidth="1.4" opacity="0.8" />
+      <circle cx="55" cy="47" r="2.8" fill="#1A1424" stroke="#F5E7A3" strokeWidth="0.8" />
+      <circle cx="29" cy="64" r="1.6" fill="#1A1424" />
+    </>
   );
 }
