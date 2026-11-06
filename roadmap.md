@@ -18,3 +18,5 @@
 - [x] Add a restricted Chief Arbiter roster portal with selected approved-player fields and Excel export; automatic source sync remains subject to provider-supported API access
 - [x] Fix registration visibility (removed batch filter hiding online entries), tournament-specific phone duplicate check, category switching sync, forgotten-password guidance
 - [x] Smart pairing-name matching (Lastname, Firstname / titles / side-specific FIDE ID tiebreaker)
+- [ ] Registration: report tournament lookup failures accurately and show a clear state when no event is available
+- [ ] Grandmaster's Gambit: identical triangular Knights, readable chit reveal, focused five-second shuffle, and paced Queen escape

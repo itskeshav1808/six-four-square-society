@@ -27,11 +27,15 @@ export const featuredTournamentQuery = queryOptions({
 export const tournamentsQuery = queryOptions({
   queryKey: ["tournaments"],
   queryFn: async () => {
-    const { data } = await supabase
+      const { data, error } = await supabase
       .from("tournaments")
       .select("*")
       .in("status", ["published", "ongoing", "completed"])
       .order("start_date", { ascending: false });
+      if (error) {
+        console.error("[tournaments] list lookup failed", { code: error.code, message: error.message });
+        throw new Error("Could not load tournaments. Please refresh and try again.");
+      }
     return data ?? [];
   },
 });
@@ -63,11 +67,16 @@ export const tournamentBySlugQuery = (slug: string) =>
   queryOptions({
     queryKey: ["tournament", slug],
     queryFn: async () => {
-      const { data } = await supabase
+      if (!slug) return null;
+      const { data, error } = await supabase
         .from("tournaments")
         .select("*, tournament_categories(*)")
         .eq("slug", slug)
         .maybeSingle();
+      if (error) {
+        console.error("[tournaments] detail lookup failed", { code: error.code, message: error.message });
+        throw new Error("Could not load this tournament. Please refresh and try again.");
+      }
       return data;
     },
   });
