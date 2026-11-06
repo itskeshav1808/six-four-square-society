@@ -19,12 +19,26 @@ import { addDraftEntry, getBatchSettings, getMyDraftBatch, payDraftBatch } from 
 type SearchParams = { tournament?: string; gambitPreview?: string };
 
 export const Route = createFileRoute("/_public/register")({
-  head: () => ({ meta: [{ title: "Register — 64 Squares Society" }] }),
+  head: () => ({ meta: [
+    { title: "Tournament Registration — 64 Squares Society" },
+    { name: "description", content: "Register a player for a 64 Squares Society chess tournament." },
+    { property: "og:title", content: "Tournament Registration — 64 Squares Society" },
+    { property: "og:description", content: "Register a player for a 64 Squares Society chess tournament." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: (s: Record<string, unknown>): SearchParams => ({
     tournament: s.tournament as string | undefined,
     gambitPreview: s["preview-gambit"] as string | undefined,
   }),
-  loader: ({ context }) => { context.queryClient.ensureQueryData(tournamentsQuery); },
+  loader: ({ context }) => context.queryClient.ensureQueryData(tournamentsQuery),
+  errorComponent: ({ reset }) => (
+    <div role="alert" className="mx-auto max-w-xl px-4 py-20 text-center">
+      <h1 className="font-display text-3xl font-semibold">Registration is temporarily unavailable</h1>
+      <p className="mt-3 text-sm text-muted-foreground">We couldn't load the tournament details. Please try again.</p>
+      <button type="button" onClick={reset} className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">Try again</button>
+    </div>
+  ),
   component: Register,
 });
 
@@ -139,7 +153,7 @@ function RegisterForm() {
   const parentPhoneValid = !player.parent_phone.trim() || isValidIndianPhone(player.parent_phone);
 
   const canStep2 =
-    !!tournamentSlug && !!player.full_name.trim() && emailValid && phoneValid && parentPhoneValid &&
+    !!tournament?.id && !!player.full_name.trim() && emailValid && phoneValid && parentPhoneValid &&
     !!player.city.trim() && !!categoryId && !!photoFile && customValid;
 
   const [checkingPhone, setCheckingPhone] = useState(false);
@@ -202,7 +216,7 @@ function RegisterForm() {
 
 
   const saveCurrentEntry = async () => {
-    if (!tournament) return null;
+    if (!tournament) { toast.error("This tournament isn't available. Please refresh the page and choose an available event."); return null; }
     if (!photoFile) { toast.error("Please upload your photo"); return null; }
     setSubmitting(true);
     setCheckingPhone(true);
@@ -366,9 +380,14 @@ function RegisterForm() {
           <div className="space-y-4">
             <div>
               <label className="text-sm font-medium">Tournament</label>
-              <select value={tournamentSlug} onChange={(e) => setTournamentSlug(e.target.value)} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm">
+              <select value={tournamentSlug} onChange={(e) => setTournamentSlug(e.target.value)} disabled={upcoming.length === 0} className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm disabled:opacity-60">
                 {upcoming.map((t) => <option key={t.id} value={t.slug}>{t.name}</option>)}
               </select>
+              {upcoming.length === 0 ? (
+                <p role="status" className="mt-2 text-sm text-muted-foreground">There are no open tournaments available for registration yet.</p>
+              ) : tournamentSlug && !tournament ? (
+                <p role="alert" className="mt-2 text-sm text-destructive">This tournament link is no longer available. Please choose an open event.</p>
+              ) : null}
             </div>
             <div>
               <label className="text-sm font-medium">Category</label>
@@ -376,7 +395,7 @@ function RegisterForm() {
                 {tournament?.tournament_categories?.map((c: any) => <option key={c.id} value={c.id}>{c.name} — ₹{c.entry_fee}</option>)}
               </select>
             </div>
-            <button onClick={() => setStep(2)} disabled={!tournamentSlug || !categoryId} className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50">Continue</button>
+            <button onClick={() => setStep(2)} disabled={!tournament?.id || !categoryId} className="w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-medium disabled:opacity-50">Continue</button>
           </div>
         )}
 

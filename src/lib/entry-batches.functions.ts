@@ -145,18 +145,32 @@ export const addDraftEntry = createServerFn({ method: "POST" })
     await supabaseAdmin.rpc("expire_draft_batches");
     const settings = await loadSettings(supabaseAdmin);
 
-    const { data: tournament } = await supabaseAdmin
+    const { data: tournament, error: tournamentError } = await supabaseAdmin
       .from("tournaments")
       .select("id, entry_fee")
       .eq("id", data.tournamentId)
       .maybeSingle();
+    if (tournamentError) {
+      console.error("[registration] tournament lookup failed", {
+        code: tournamentError.code,
+        message: tournamentError.message,
+      });
+      throw new Error("We couldn't verify this tournament. Please try again.");
+    }
     if (!tournament) throw new Error("Tournament not found");
 
-    const { data: category } = await supabaseAdmin
+    const { data: category, error: categoryError } = await supabaseAdmin
       .from("tournament_categories")
       .select("id, entry_fee, tournament_id")
       .eq("id", data.categoryId)
       .maybeSingle();
+    if (categoryError) {
+      console.error("[registration] category lookup failed", {
+        code: categoryError.code,
+        message: categoryError.message,
+      });
+      throw new Error("We couldn't verify this category. Please try again.");
+    }
     if (!category || category.tournament_id !== tournament.id) throw new Error("Category not found");
 
     const baseFee = Number(category.entry_fee ?? tournament.entry_fee ?? 0);

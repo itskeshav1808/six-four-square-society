@@ -208,29 +208,31 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   const runEscape = () => {
     setPhase("escape");
     setTicker(ESCAPE_TICKER);
-    after(2200, () => {
+    after(1000, () => {
       setLimbs(true);
+      setBubble(pick(ESCAPE_QUOTES));
       sfxBoing();
     });
-    after(3600, () => {
-      setBubble(pick(ESCAPE_QUOTES));
+    after(4100, () => {
+      setBubble(null);
       sfxWhistle();
-    });
-    after(7600, () => {
       const v = slotsRef.current.queen;
       const dir: 1 | -1 = v === 0 ? (Math.random() < 0.5 ? -1 : 1) : v === 1 ? -1 : 1;
       setSprint({ fromX: vxOf(v), fromY: vyOf(v), dir });
-      setBubble(null);
       sfxSteps();
     });
-    after(9800, () => setSysModal(true));
-    after(15000, () => {
-      setSysModal(false);
+    after(4700, () => setSysModal(true));
+    after(8500, () => setSysModal(false));
+    after(6200, () => {
       setPuff(true);
       sfxPoof();
     });
-    after(15500, () => setQueenGone(true));
-    after(16500, () => {
+    after(6600, () => {
+      setQueenGone(true);
+      setPuff(false);
+    });
+    after(8200, () => {
+      setSysModal(false);
       setPhase("select");
       setTicker(SELECT_TICKER_1);
       after(3200, () => setTicker(SELECT_TICKER_2));
@@ -244,19 +246,21 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     const step = () => {
       swaps += 1;
       swapTwo();
-      if (swaps < 10) {
-        if (swaps === 5) setTicker(SHUFFLE_TICKERS[1]);
-        after(swaps < 5 ? 750 : 620, step);
+      if (swaps < 9) {
+        if (swaps === 4) setTicker(SHUFFLE_TICKERS[1]);
+        after(560, step);
       } else {
-        after(1100, () => {
+        after(450, () => {
           setPhase("stopped");
-          setTicker("The Knights have stopped… which one hides 64% OFF? 👀");
-          after(3000, () => setTicker("Go on… tap the lucky Knight."));
-          after(5000, runEscape);
+          setTicker("The Knights have stopped. Choose your discount… 👀");
+          after(2400, () => {
+            setTicker("Go on… tap the lucky Knight.");
+            after(1000, runEscape);
+          });
         });
       }
     };
-    after(1500, step);
+    after(250, step);
   };
 
   /* Act I: pieces arrive, chits unfold above them, fold again and slip inside. */
@@ -265,19 +269,19 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
       setPhase("chits");
       setTicker("Three identical Knights. Three secret chits…");
     });
-    after(2000, () => {
+    after(1100, () => {
       setChitState("shown");
       sfxPop();
     });
-    after(6500, () => {
+    after(3500, () => {
       setChitState("folding");
       sfxClatter();
     });
-    after(7600, () => {
+    after(4250, () => {
       setChitState("gone");
       setTicker("Your fate is sealed inside the pieces.");
     });
-    after(10000, startShuffle);
+    after(5700, startShuffle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
