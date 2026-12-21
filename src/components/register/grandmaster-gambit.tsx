@@ -870,42 +870,64 @@ function Confetti({ n = 44 }: { n?: number }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Anthem chorus (starts at 01:26) when ₹200 OFF is revealed           */
+/* Soft anthem chorus when ₹200 OFF is revealed                         */
 /* ------------------------------------------------------------------ */
 
-const CHORUS_START = 86;
-const CHORUS_LENGTH_MS = 22000;
+const CHORUS_START = 87;
+const CHORUS_VOLUME = 0.3;
+const CHORUS_PLAYBACK_RATE = 0.9;
+const CHORUS_FADE_IN_MS = 1800;
+const CHORUS_FADE_OUT_START_MS = 18000;
+const CHORUS_FADE_OUT_MS = 4000;
 let chorusAudio: HTMLAudioElement | null = null;
-let chorusFade: number | null = null;
+let chorusFadeTimeout: number | null = null;
+let chorusAnimation: number | null = null;
 
 function playChorus() {
   stopChorus();
   // Pause the site anthem player so the two don't overlap.
   document.querySelectorAll("audio").forEach((a) => a.pause());
   const a = new Audio(anthemAsset.url);
-  a.volume = 0.7;
+  a.volume = 0;
+  a.playbackRate = CHORUS_PLAYBACK_RATE;
   chorusAudio = a;
   const start = () => {
+    if (chorusAudio !== a) return;
     a.currentTime = CHORUS_START;
-    a.play().catch(() => {});
+    void a.play().then(() => {
+      const fadeInStarted = performance.now();
+      const fadeIn = (now: number) => {
+        if (chorusAudio !== a) return;
+        const progress = Math.min(1, (now - fadeInStarted) / CHORUS_FADE_IN_MS);
+        a.volume = CHORUS_VOLUME * progress;
+        if (progress < 1) chorusAnimation = window.requestAnimationFrame(fadeIn);
+      };
+      chorusAnimation = window.requestAnimationFrame(fadeIn);
+
+      chorusFadeTimeout = window.setTimeout(() => {
+        if (chorusAudio !== a) return;
+        const fadeOutStarted = performance.now();
+        const startVolume = a.volume;
+        const fadeOut = (now: number) => {
+          if (chorusAudio !== a) return;
+          const progress = Math.min(1, (now - fadeOutStarted) / CHORUS_FADE_OUT_MS);
+          a.volume = startVolume * (1 - progress);
+          if (progress < 1) chorusAnimation = window.requestAnimationFrame(fadeOut);
+          else stopChorus();
+        };
+        chorusAnimation = window.requestAnimationFrame(fadeOut);
+      }, CHORUS_FADE_OUT_START_MS);
+    }).catch(() => stopChorus());
   };
   if (a.readyState >= 1) start();
   else a.addEventListener("loadedmetadata", start, { once: true });
-  chorusFade = window.setTimeout(() => {
-    const iv = window.setInterval(() => {
-      if (!chorusAudio || chorusAudio.volume <= 0.05) {
-        window.clearInterval(iv);
-        stopChorus();
-        return;
-      }
-      chorusAudio.volume = Math.max(0, chorusAudio.volume - 0.05);
-    }, 120);
-  }, CHORUS_LENGTH_MS);
 }
 
 function stopChorus() {
-  if (chorusFade) window.clearTimeout(chorusFade);
-  chorusFade = null;
+  if (chorusFadeTimeout !== null) window.clearTimeout(chorusFadeTimeout);
+  if (chorusAnimation !== null) window.cancelAnimationFrame(chorusAnimation);
+  chorusFadeTimeout = null;
+  chorusAnimation = null;
   if (chorusAudio) {
     chorusAudio.pause();
     chorusAudio = null;
