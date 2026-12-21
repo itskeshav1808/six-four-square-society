@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -42,6 +43,7 @@ export type Database = {
           title: string
           tournament_id: string | null
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           body?: string | null
@@ -81,6 +83,7 @@ export type Database = {
           id: string
           metadata: Json | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
@@ -117,6 +120,7 @@ export type Database = {
           tournament_id: string | null
           volunteer_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cert_type: string
           details?: string | null
@@ -176,6 +180,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discount_applied?: boolean
@@ -227,6 +232,7 @@ export type Database = {
           incurred_on: string | null
           tournament_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -269,6 +275,7 @@ export type Database = {
           quantity: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           condition?: string | null
@@ -302,6 +309,7 @@ export type Database = {
           item_id: string | null
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           change: number
           created_at?: string
@@ -343,6 +351,7 @@ export type Database = {
           uploaded_by: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           album?: string | null
           caption?: string | null
@@ -391,6 +400,7 @@ export type Database = {
           round_id: string
           white_player_id: string | null
         }
+        ComputedFields: never
         Insert: {
           black_player_id?: string | null
           board_number?: number | null
@@ -449,6 +459,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           batch_id?: string | null
@@ -522,6 +533,7 @@ export type Database = {
           player_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dob?: string | null
@@ -571,6 +583,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           cda_id?: string | null
@@ -616,6 +629,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -650,6 +664,7 @@ export type Database = {
           source: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fen: string
@@ -686,6 +701,7 @@ export type Database = {
           slot_number: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -749,6 +765,7 @@ export type Database = {
           tournament_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_fee?: number
           category_id?: string | null
@@ -824,7 +841,7 @@ export type Database = {
           checkin_status: Database["public"]["Enums"]["checkin_status"]
           created_at: string
           created_by: string | null
-          custom_fields: Json
+          custom_fields: NonNullable<Json>
           dummy_order_id: string | null
           dummy_payment_id: string | null
           id: string
@@ -841,6 +858,7 @@ export type Database = {
           tournament_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           approved_at?: string | null
@@ -852,7 +870,7 @@ export type Database = {
           checkin_status?: Database["public"]["Enums"]["checkin_status"]
           created_at?: string
           created_by?: string | null
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           dummy_order_id?: string | null
           dummy_payment_id?: string | null
           id?: string
@@ -880,7 +898,7 @@ export type Database = {
           checkin_status?: Database["public"]["Enums"]["checkin_status"]
           created_at?: string
           created_by?: string | null
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           dummy_order_id?: string | null
           dummy_payment_id?: string | null
           id?: string
@@ -938,6 +956,7 @@ export type Database = {
           start_time: string | null
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -974,6 +993,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           key: string
@@ -1003,6 +1023,7 @@ export type Database = {
           tournament_id: string | null
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           contribution?: number | null
           created_at?: string
@@ -1048,6 +1069,7 @@ export type Database = {
           tournament_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           games_played?: number | null
           id?: string
@@ -1096,6 +1118,7 @@ export type Database = {
           user_id: string
           visible_fields: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1137,6 +1160,7 @@ export type Database = {
           name: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           age_max?: number | null
           age_min?: number | null
@@ -1193,6 +1217,7 @@ export type Database = {
           updated_at: string
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           cover_image_url?: string | null
@@ -1252,6 +1277,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1281,6 +1307,7 @@ export type Database = {
           updated_at: string
           volunteer_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -1338,6 +1365,7 @@ export type Database = {
           role_description: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1379,7 +1407,10 @@ export type Database = {
           tournament_name: string
         }[]
       }
-      expire_draft_batches: { Args: never; Returns: number }
+      expire_draft_batches: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_registration_receipt: {
         Args: { _id: string }
         Returns: {
