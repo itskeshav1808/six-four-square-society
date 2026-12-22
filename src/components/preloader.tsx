@@ -18,14 +18,16 @@ import { INTRO_MS, markIntroSeen, shouldShowIntro } from "@/lib/intro-gate";
  */
 const COUNTER_EASE = [0.65, 0, 0.35, 1] as const;
 const PART_EASE = [0.76, 0, 0.24, 1] as const;
-const LAUNCH_AT = 1400;
-const COUNTER_MS = 1.5;
+const COUNTER_SECONDS = 1.55;
+const L_HOLD_MS = 420;
+const LAUNCH_AT = COUNTER_SECONDS * 1000 + L_HOLD_MS;
 
 const FILES = "ABCDEFGH";
 
 export default function Preloader() {
   const [enabled] = useState(shouldShowIntro);
   const [phase, setPhase] = useState<"counter" | "launch" | "done">("counter");
+  const [lMark, setLMark] = useState(false);
   const [step, setStep] = useState(0);
   const counterRef = useRef<HTMLSpanElement>(null);
   const lineX = useMotionValue(0);
@@ -41,19 +43,21 @@ export default function Preloader() {
     const launchTimer = window.setTimeout(() => setPhase("launch"), LAUNCH_AT);
     const doneTimer = window.setTimeout(() => {
       markIntroSeen();
+      document.documentElement.classList.remove("intro-lock");
       setPhase("done");
     }, INTRO_MS);
     const tick = window.setInterval(() => setStep((s) => s + 1), 105);
     const counter = animate(0, 100, {
-      duration: COUNTER_MS,
+      duration: COUNTER_SECONDS,
       ease: COUNTER_EASE,
       onUpdate: (v) => {
         if (counterRef.current) {
           counterRef.current.textContent = v >= 100 ? "100" : String(Math.round(v)).padStart(2, "0");
         }
       },
+      onComplete: () => setLMark(true),
     });
-    const line = animate(lineX, 1, { duration: COUNTER_MS, ease: COUNTER_EASE });
+    const line = animate(lineX, 1, { duration: COUNTER_SECONDS, ease: COUNTER_EASE });
     return () => {
       document.documentElement.classList.remove("intro-lock");
       window.clearTimeout(launchTimer);
@@ -74,6 +78,7 @@ export default function Preloader() {
       {phase !== "done" && (
         <motion.div
           key="intro"
+          aria-hidden="true"
           className="fixed inset-0 z-[90] overflow-hidden"
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
@@ -131,10 +136,18 @@ export default function Preloader() {
               >
                 00
               </span>
-              <div className="mt-6 h-px w-44 overflow-hidden rounded-full bg-gold/15 sm:w-64">
+              <div className="relative mt-6 h-5 w-44 sm:w-64">
+                <div className="absolute inset-x-0 top-2 h-px rounded-full bg-gold/15" />
                 <motion.div
-                  className="h-full w-full origin-left"
+                  className="absolute inset-x-0 top-2 h-px origin-left"
                   style={{ scaleX: lineX, background: "linear-gradient(90deg, var(--gold), transparent)" }}
+                />
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute right-0 top-2 h-3 w-px origin-top bg-gold"
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: lMark ? 1 : 0 }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
                 />
               </div>
               <p className="mt-5 text-[10px] uppercase tracking-[0.42em] text-muted-foreground/70">

@@ -3,8 +3,8 @@
  * Client-only values; every export guards browser globals so SSR stays safe.
  */
 export const INTRO_FLAG = "sqs_intro_seen";
-/** Total choreography length: counter (1.5s) + logo launch + screen part. */
-export const INTRO_MS = 3100;
+/** Counter, the completed L-shaped mark, logo launch, and curtain reveal. */
+export const INTRO_MS = 3920;
 
 export function shouldShowIntro(): boolean {
   if (typeof window === "undefined") return false;

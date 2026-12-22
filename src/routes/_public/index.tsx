@@ -13,8 +13,7 @@ import { SponsorRibbon } from "@/components/sponsor-ribbon";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { DailyPuzzle } from "@/components/daily-puzzle";
 import { Reveal } from "@/components/reveal";
-import { ChessScrollBoard } from "@/components/chess-scroll-board";
-import { SfxToggle } from "@/components/sfx-toggle";
+import { LivingCanvas } from "@/components/living-canvas";
 
 export const Route = createFileRoute("/_public/")({
   head: () => ({
@@ -70,10 +69,7 @@ function Home() {
   return (
     <div className="relative">
       <ScrollProgress />
-      <ChessScrollBoard cms={cms} />
-      <div className="fixed bottom-4 right-[7.5rem] z-40 flex items-center rounded-full glass px-1.5 py-1.5 shadow-lg">
-        <SfxToggle />
-      </div>
+      <LivingCanvas />
 
       {/* Opening — cinematic stage + the essentials */}
       <Scene id="hero" theme="dark">
