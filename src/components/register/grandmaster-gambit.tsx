@@ -155,6 +155,7 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
   const [queenGone, setQueenGone] = useState(false);
   const [picked, setPicked] = useState<PieceId | null>(null);
   const [wonAmount, setWonAmount] = useState(0);
+  const [upgradeStage, setUpgradeStage] = useState<"shock" | "reward" | null>(null);
   const [upgradeMsg, setUpgradeMsg] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
   const [dim, setDim] = useState({ w: 420, h: 620 });
@@ -291,14 +292,17 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
     setPhase("won");
     if (id === "knight") {
       setWonAmount(200);
+      setUpgradeStage("reward");
       setConfetti(true);
       playChorus();
       setTicker("A worthy move — ₹200 OFF is yours!");
     } else {
       setWonAmount(100);
+      setUpgradeStage("shock");
       setTicker("₹100 OFF… hold on a second.");
-      after(2600, () => {
+      after(2000, () => {
         setWonAmount(200);
+        setUpgradeStage("reward");
         setUpgradeMsg(pick(UPGRADE_QUOTES));
         setConfetti(true);
         playChorus();
@@ -464,41 +468,76 @@ function GambitGame({ onDone, onClose }: { onDone: (amount: number) => void; onC
               className="absolute inset-0 z-40 flex flex-col items-center justify-center"
             >
               {confetti && <Confetti />}
-              <motion.div
-                initial={{ scale: 0.6, rotate: -4 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 220, damping: 12 }}
-                className="rounded-2xl border-2 border-gold bg-card px-8 py-6 text-center shadow-[0_0_60px_rgba(212,175,55,0.35)]"
-              >
-                <div className="text-[10px] uppercase tracking-[0.3em] text-gold">Gambit Bonus Claimed</div>
-                <motion.div
-                  key={wonAmount}
-                  initial={{ scale: 0.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="mt-1 font-display text-5xl font-semibold text-gold"
-                >
-                  −₹{wonAmount}
-                </motion.div>
-                <div className="mt-1 text-sm text-muted-foreground">₹200 OFF your entry fee</div>
-                {upgradeMsg && (
+              <AnimatePresence mode="wait" initial={false}>
+                {upgradeStage === "shock" && (
                   <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="mx-auto mt-3 max-w-xs text-xs text-gold"
+                    key="one-hundred-shock"
+                    initial={{ opacity: 0, scale: 0.75, rotate: -5 }}
+                    animate={{ opacity: 1, scale: 1, rotate: [0, -1.5, 1.5, 0] }}
+                    exit={{ opacity: 0, scale: 0.88, y: 12 }}
+                    transition={{ duration: 0.48, rotate: { duration: 0.5 } }}
+                    className="rounded-2xl border-2 border-rose-400/70 bg-card px-8 py-6 text-center shadow-[0_0_50px_rgba(190,55,65,0.24)]"
                   >
-                    {upgradeMsg}
+                    <div className="text-3xl" aria-hidden="true">😬</div>
+                    <div className="mt-2 text-[10px] uppercase tracking-[0.3em] text-rose-300">Oh no…</div>
+                    <div className="mt-1 font-display text-xl font-semibold text-foreground">Oops, you only got</div>
+                    <div className="mt-1 font-display text-5xl font-semibold text-rose-300">−₹100</div>
+                    <div className="mt-2 text-sm text-muted-foreground">Looks like the ₹200 Knight slipped away.</div>
                   </motion.div>
                 )}
-              </motion.div>
-              <motion.button
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-                onClick={finish}
-                className="mt-6 rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-gold-foreground hover:opacity-90"
-              >
-                Continue — ₹200 OFF applied
-              </motion.button>
+                {upgradeStage === "reward" && (
+                  <motion.div
+                    key="two-hundred-reward"
+                    initial={{ opacity: 0, scale: 0.72, rotate: -7, y: 18 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.88 }}
+                    transition={{ type: "spring", stiffness: 190, damping: 13 }}
+                    className="relative overflow-hidden rounded-2xl border-2 border-gold bg-card px-8 py-6 text-center shadow-[0_0_60px_rgba(212,175,55,0.35)]"
+                  >
+                    {upgradeMsg && (
+                      <motion.div
+                        aria-hidden="true"
+                        initial={{ x: "-120%", rotate: -12 }}
+                        animate={{ x: "150%", rotate: -12 }}
+                        transition={{ duration: 0.85, ease: "easeInOut" }}
+                        className="pointer-events-none absolute inset-y-0 w-1/3 bg-linear-to-r from-transparent via-gold/25 to-transparent"
+                      />
+                    )}
+                    <div className="relative text-[10px] uppercase tracking-[0.3em] text-gold">Gambit Bonus Claimed</div>
+                    <motion.div
+                      key={wonAmount}
+                      initial={{ scale: 0.55, opacity: 0, rotate: -8 }}
+                      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 240, damping: 11, delay: upgradeMsg ? 0.08 : 0 }}
+                      className="relative mt-1 font-display text-5xl font-semibold text-gold"
+                    >
+                      −₹{wonAmount}
+                    </motion.div>
+                    <div className="relative mt-1 text-sm text-muted-foreground">₹200 OFF your entry fee</div>
+                    {upgradeMsg && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.18 }}
+                        className="relative mx-auto mt-3 max-w-xs text-xs text-gold"
+                      >
+                        {upgradeMsg}
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {upgradeStage === "reward" && (
+                <motion.button
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  onClick={finish}
+                  className="mt-6 rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-gold-foreground hover:opacity-90"
+                >
+                  Continue — ₹200 OFF applied
+                </motion.button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -690,47 +729,60 @@ function QueenPiece({
 
       <Chit state={chit} text="64% OFF" />
 
-      {/* Cartoon limbs — arms and running legs */}
+      {/* Panicked cartoon arms, gloves, running legs and sneakers */}
       <AnimatePresence>
         {limbs && (
-          <>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.3 }}
-              animate={{ opacity: 1, scale: 1, rotate: running ? [-38, 34] : -24 }}
-              transition={{ rotate: running ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              style={{ left: -12, top: pieceH * 0.42 }}
-              className="absolute z-0 h-9 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+          <motion.svg
+            viewBox="0 0 120 170"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+            initial={{ opacity: 0, scale: 0.72, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 240, damping: 14 }}
+            aria-hidden="true"
+          >
+            <motion.g
+              style={{ transformBox: "view-box", transformOrigin: "41px 91px" }}
+              animate={{ rotate: running ? [-24, 34] : -14 }}
+              transition={{ duration: 0.2, repeat: running ? Infinity : 0, repeatType: "mirror", ease: "easeInOut" }}
             >
-              <div className="absolute -right-2 top-7 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.3 }}
-              animate={{ opacity: 1, scale: 1, rotate: running ? [34, -38] : 24 }}
-              transition={{ rotate: running ? { duration: 0.16, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              style={{ right: -12, top: pieceH * 0.42 }}
-              className="absolute z-0 h-9 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              <path d="M43 91 C36 91 31 86 25 81" fill="none" stroke="#421820" strokeWidth="12" strokeLinecap="round" />
+              <path d="M42 89 C35 88 30 84 25 80" fill="none" stroke="#8f3540" strokeWidth="8" strokeLinecap="round" />
+              <path d="M30 83 L25 78" fill="none" stroke="#D4AF37" strokeWidth="4" strokeLinecap="round" />
+              <path d="M25 79 C22 76 19 78 20 81 L17 79 C14 77 11 80 14 84 L19 92 C22 96 28 96 31 92 L34 88 C36 84 33 81 30 83 L28 86 L29 82 C29 80 27 78 25 79Z" fill="#F3E2C7" stroke="#8C6A26" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M17 83 L20 85 M19 80 L22 83 M22 79 L24 82" fill="none" stroke="#b59d7c" strokeWidth="1" strokeLinecap="round" />
+            </motion.g>
+            <motion.g
+              style={{ transformBox: "view-box", transformOrigin: "79px 91px" }}
+              animate={{ rotate: running ? [24, -34] : 14 }}
+              transition={{ duration: 0.2, repeat: running ? Infinity : 0, repeatType: "mirror", ease: "easeInOut" }}
             >
-              <div className="absolute -left-2 top-7 h-3.5 w-3.5 rounded-full border border-black/10 bg-[#f3e2c7]" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0, rotate: running ? [26, -30] : 14 }}
-              transition={{ rotate: running ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              style={{ left: pieceW * 0.28, bottom: -14 }}
-              className="absolute z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              <path d="M77 91 C84 91 89 86 95 81" fill="none" stroke="#421820" strokeWidth="12" strokeLinecap="round" />
+              <path d="M78 89 C85 88 90 84 95 80" fill="none" stroke="#8f3540" strokeWidth="8" strokeLinecap="round" />
+              <path d="M90 83 L95 78" fill="none" stroke="#D4AF37" strokeWidth="4" strokeLinecap="round" />
+              <path d="M95 79 C98 76 101 78 100 81 L103 79 C106 77 109 80 106 84 L101 92 C98 96 92 96 89 92 L86 88 C84 84 87 81 90 83 L92 86 L91 82 C91 80 93 78 95 79Z" fill="#F3E2C7" stroke="#8C6A26" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M103 83 L100 85 M101 80 L98 83 M98 79 L96 82" fill="none" stroke="#b59d7c" strokeWidth="1" strokeLinecap="round" />
+            </motion.g>
+            <motion.g
+              style={{ transformBox: "view-box", transformOrigin: "48px 145px" }}
+              animate={{ rotate: running ? [24, -25] : 5 }}
+              transition={{ duration: 0.2, repeat: running ? Infinity : 0, repeatType: "mirror", ease: "easeInOut" }}
             >
-              <div className="absolute -left-2 top-6 h-2.5 w-5 rounded-full bg-[#1A1424]" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0, rotate: running ? [-30, 26] : -10 }}
-              transition={{ rotate: running ? { duration: 0.15, repeat: Infinity, repeatType: "mirror" } : undefined }}
-              style={{ right: pieceW * 0.28, bottom: -14 }}
-              className="absolute z-0 h-8 w-1.5 origin-top rounded-full bg-[#f3e2c7]"
+              <path d="M48 142 C48 148 45 152 44 158" fill="none" stroke="#F3E2C7" strokeWidth="7" strokeLinecap="round" />
+              <path d="M44 154 C39 153 36 156 35 160 L34 163 C34 166 38 168 44 168 L51 168 C54 167 54 164 51 162 L47 158Z" fill="#F7F1E7" stroke="#8C6A26" strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M35 164 Q43 167 52 164" fill="none" stroke="#722F37" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M39 158 L47 160" fill="none" stroke="#D4AF37" strokeWidth="1.5" strokeLinecap="round" />
+            </motion.g>
+            <motion.g
+              style={{ transformBox: "view-box", transformOrigin: "72px 145px" }}
+              animate={{ rotate: running ? [-24, 25] : -5 }}
+              transition={{ duration: 0.2, repeat: running ? Infinity : 0, repeatType: "mirror", ease: "easeInOut" }}
             >
-              <div className="absolute -right-2 top-6 h-2.5 w-5 rounded-full bg-[#1A1424]" />
-            </motion.div>
-          </>
+              <path d="M72 142 C72 148 75 152 76 158" fill="none" stroke="#F3E2C7" strokeWidth="7" strokeLinecap="round" />
+              <path d="M76 154 C81 153 84 156 85 160 L86 163 C86 166 82 168 76 168 L69 168 C66 167 66 164 69 162 L73 158Z" fill="#F7F1E7" stroke="#8C6A26" strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M85 164 Q77 167 68 164" fill="none" stroke="#722F37" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M81 158 L73 160" fill="none" stroke="#D4AF37" strokeWidth="1.5" strokeLinecap="round" />
+            </motion.g>
+          </motion.svg>
         )}
       </AnimatePresence>
 
@@ -934,7 +986,7 @@ function stopChorus() {
   }
 }
 
-/* One identical Knight for all three pieces — faceted wine & gold, inspired by the logo crest. */
+/* One shared, horse-profile Staunton Knight — faceted wine and gold in the Society palette. */
 function KnightArt({ uid }: { uid: string }) {
   return (
     <>
@@ -950,26 +1002,27 @@ function KnightArt({ uid }: { uid: string }) {
           <stop offset="1" stopColor="#9c7a1e" />
         </linearGradient>
       </defs>
-      <rect x="18" y="156" width="84" height="9" rx="3" fill={`url(#kn-gold-${uid})`} />
-      <rect x="24" y="146" width="72" height="12" rx="3" fill="#2a1a22" stroke="#D4AF37" strokeWidth="1.4" />
+      <rect x="15" y="156" width="90" height="9" rx="3" fill={`url(#kn-gold-${uid})`} />
+      <rect x="21" y="146" width="78" height="12" rx="3" fill="#2a1a22" stroke="#D4AF37" strokeWidth="1.4" />
       <path
-        d="M32 146 L37 120 C39 108 45 99 53 93 L47 87 C37 85 27 79 24 71 L22 63 C22 58 26 56 31 57 L41 60 L45 53 C47 44 53 37 60 33 L63 20 L70 30 C82 31 93 41 97 57 C101 74 99 94 95 112 L91 146 Z"
+        d="M31 146 C34 134 35 121 37 111 C39 101 35 94 28 88 C22 83 21 76 24 70 C27 65 35 63 44 59 C44 51 47 45 53 41 L55 31 L63 38 L71 32 L79 36 L85 24 L93 39 C101 42 106 49 107 57 L115 62 L108 67 C111 71 107 75 101 75 L93 72 C89 79 83 83 76 85 C77 94 82 103 86 112 L93 146 Z"
         fill={`url(#kn-wine-${uid})`}
         stroke="#D4AF37"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path d="M60 33 L70 30 L68 50 L50 47 Z" fill={`url(#kn-gold-${uid})`} opacity="0.9" />
-      <path d="M45 53 L68 50 L58 72 Z" fill={`url(#kn-gold-${uid})`} opacity="0.75" />
-      <path d="M24 71 L41 60 L47 87 Z" fill={`url(#kn-gold-${uid})`} opacity="0.55" />
-      <path d="M68 50 L84 44 L80 76 L58 72 Z" fill="#5a222b" opacity="0.8" />
-      <path d="M58 72 L80 76 L72 104 L53 93 Z" fill={`url(#kn-gold-${uid})`} opacity="0.45" />
-      <path d="M80 76 L97 70 L95 112 L72 104 Z" fill="#431a20" opacity="0.7" />
-      <path d="M53 93 L72 104 L66 146 L37 146 L37 120 Z" fill="#8B323C" opacity="0.6" />
-      <path d="M72 104 L95 112 L91 146 L66 146 Z" fill={`url(#kn-gold-${uid})`} opacity="0.35" />
-      <path d="M70 30 L84 44 L97 70" fill="none" stroke="#F5E7A3" strokeWidth="1.4" opacity="0.8" />
-      <circle cx="55" cy="47" r="2.8" fill="#1A1424" stroke="#F5E7A3" strokeWidth="0.8" />
-      <circle cx="29" cy="64" r="1.6" fill="#1A1424" />
+      {/* Stepped mane and strong neck give the silhouette a recognisable horse profile. */}
+      <path d="M53 42 L46 44 L50 50 L42 53 L48 59 L39 63 L46 69 L39 75 L50 80 L58 73 L66 59 Z" fill={`url(#kn-gold-${uid})`} opacity="0.84" />
+      <path d="M59 43 L72 38 L82 42 L88 54 L82 66 L69 70 L57 59 Z" fill="#8b303c" opacity="0.78" />
+      <path d="M82 42 L96 48 L105 58 L99 63 L88 59 Z" fill={`url(#kn-gold-${uid})`} opacity="0.58" />
+      <path d="M48 70 L58 77 L64 101 L58 145 L37 145 L43 109 L35 91 Z" fill="#8B323C" opacity="0.78" />
+      <path d="M64 76 L81 83 L86 112 L92 145 L65 145 L70 111 Z" fill="#431a20" opacity="0.66" />
+      <path d="M68 39 L79 36 L85 24 L92 39 L101 44" fill="none" stroke="#F5E7A3" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M89 47 C96 50 99 54 102 59 L108 62 L102 66 L94 64" fill="none" stroke="#F5E7A3" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M91 52 Q94 50 97 52 Q94 55 91 52Z" fill="#1A1424" stroke="#F5E7A3" strokeWidth="0.9" />
+      <circle cx="106" cy="63" r="1.6" fill="#1A1424" />
+      <path d="M95 70 L82 80 L72 101" fill="none" stroke="#D4AF37" strokeWidth="1.2" opacity="0.8" />
+      <path d="M48 90 L60 100 L55 136" fill="none" stroke="#F5E7A3" strokeWidth="1.1" opacity="0.62" />
     </>
   );
 }
