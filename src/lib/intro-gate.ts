@@ -3,6 +3,7 @@
  * Client-only values; every export guards browser globals so SSR stays safe.
  */
 export const INTRO_FLAG = "sqs_intro_seen";
+export const INTRO_FINISHED_EVENT = "sqs:intro-finished";
 /** Counter, the completed L-shaped mark, logo launch, and curtain reveal. */
 export const INTRO_MS = 3920;
 

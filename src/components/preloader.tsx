@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import logo from "@/assets/logo-final.png.asset.json";
-import { INTRO_MS, markIntroSeen, shouldShowIntro } from "@/lib/intro-gate";
+import { INTRO_FINISHED_EVENT, INTRO_MS, markIntroSeen, shouldShowIntro } from "@/lib/intro-gate";
 
 /**
  * Brand launch intro — the homepage's opening ceremony.
@@ -38,12 +38,16 @@ export default function Preloader() {
   );
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      document.documentElement.classList.remove("intro-lock");
+      return;
+    }
     document.documentElement.classList.add("intro-lock");
     const launchTimer = window.setTimeout(() => setPhase("launch"), LAUNCH_AT);
     const doneTimer = window.setTimeout(() => {
       markIntroSeen();
       document.documentElement.classList.remove("intro-lock");
+      window.dispatchEvent(new Event(INTRO_FINISHED_EVENT));
       setPhase("done");
     }, INTRO_MS);
     const tick = window.setInterval(() => setStep((s) => s + 1), 105);
@@ -120,7 +124,7 @@ export default function Preloader() {
               <div className="mb-6 flex gap-3 font-mono text-[10px] tracking-[0.4em] text-gold/50 sm:text-[11px]">
                 {coordWindow.map((sq, i) => (
                   <motion.span
-                    key={`${sq}-${step}`}
+                    key={`${i}-${step}`}
                     initial={{ opacity: 0.2 }}
                     animate={{ opacity: [0.2, 0.85, 0.35] }}
                     transition={{ duration: 0.32, delay: i * 0.04 }}
